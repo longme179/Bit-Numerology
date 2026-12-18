@@ -1,30 +1,31 @@
 /* ==========================================================================
-   Bit-Numerology — 3 Cozy Pixel Themes layered safely over stardew-ui
-   All inner parchment surfaces remain WCAG AA/AAA compliant.
+   Bit-Numerology — 3 Stardew-Inspired Scenic Pixel-Art Themes
+   Uses crisp 320x180 1x native Bayer-dithered pixel backgrounds rendered
+   with image-rendering: pixelated on a fixed backdrop layer.
    ========================================================================== */
 
 :root,
 [data-theme="day"] {
-  --bn-bg: #2E4D36;
-  --bn-bg-dither: rgba(255, 240, 186, 0.055);
-  --bn-accent-pill: #528B2E;
-  --bn-accent-pill-text: #FFF0BA;
-  --bn-header-tint: #FFE5BA;
+  --bn-bg: #4A9EE0;
+  --bn-bg-image: url('/bg-day.png');
+  --bn-scrim-top: rgba(24, 46, 62, 0.14);
+  --bn-scrim-bot: rgba(22, 48, 28, 0.24);
+  --bn-header-tint: #FFF6DC;
 }
 
 [data-theme="dusk"] {
-  --bn-bg: #2B2138;
-  --bn-bg-dither: rgba(250, 147, 5, 0.05);
-  --bn-accent-pill: #853605;
-  --bn-accent-pill-text: #FFF0BA;
-  --bn-header-tint: #FFD284;
+  --bn-bg: #2E2149;
+  --bn-bg-image: url('/bg-dusk.png');
+  --bn-scrim-top: rgba(24, 14, 38, 0.18);
+  --bn-scrim-bot: rgba(22, 12, 28, 0.28);
+  --bn-header-tint: #FFE5BA;
 }
 
 [data-theme="night"] {
-  --bn-bg: #181E34;
-  --bn-bg-dither: rgba(247, 186, 0, 0.055);
-  --bn-accent-pill: #4877BA;
-  --bn-accent-pill-text: #FFF0BA;
+  --bn-bg: #0D1226;
+  --bn-bg-image: url('/bg-night.png');
+  --bn-scrim-top: rgba(8, 12, 28, 0.14);
+  --bn-scrim-bot: rgba(8, 10, 24, 0.26);
   --bn-header-tint: #FFF0BA;
 }
 
@@ -32,14 +33,24 @@
 .sdv-root {
   --sdv-scale: 3;
   background-color: var(--bn-bg);
-  background-image:
-    linear-gradient(45deg, var(--bn-bg-dither) 25%, transparent 25%),
-    linear-gradient(-45deg, var(--bn-bg-dither) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, var(--bn-bg-dither) 75%),
-    linear-gradient(-45deg, transparent 75%, var(--bn-bg-dither) 75%);
-  background-size: 24px 24px;
-  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
   min-height: 100vh;
+}
+
+/* Dedicated fixed pixel-art scenic backdrop (works smoothly on Desktop + Mobile) */
+.bn-scenic-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--bn-bg);
+  background-image:
+    linear-gradient(to bottom, var(--bn-scrim-top), var(--bn-scrim-bot)),
+    var(--bn-bg-image);
+  background-size: cover, cover;
+  background-position: center, center bottom;
+  background-repeat: no-repeat, no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 @media (max-width: 640px) {

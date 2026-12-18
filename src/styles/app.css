@@ -13,9 +13,11 @@ body {
 }
 
 .bn-app {
+  position: relative;
+  z-index: 1;
   max-width: 1120px;
   margin: 0 auto;
-  padding: var(--sdv-space-3) var(--sdv-space-4) calc(var(--sdv-space-6) + 32px);
+  padding: var(--sdv-space-3) var(--sdv-space-4) calc(var(--sdv-space-6) + 48px);
   display: flex;
   flex-direction: column;
   gap: var(--sdv-space-3);
@@ -36,13 +38,25 @@ body {
   gap: var(--sdv-space-2);
 }
 
+.bn-brand__logo {
+  width: 44px;
+  height: 44px;
+  display: block;
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.45));
+}
+
 .bn-brand__name {
   margin: 0;
   font-family: var(--sdv-font-display);
   font-weight: 700;
   font-size: var(--sdv-text-xl);
   color: var(--bn-header-tint);
-  text-shadow: 2px 2px 0 var(--sdv-wood-outline-deep);
+  text-shadow:
+    -2px 0 0 var(--sdv-wood-outline-deep),
+     2px 0 0 var(--sdv-wood-outline-deep),
+     0 -2px 0 var(--sdv-wood-outline-deep),
+     0  2px 0 var(--sdv-wood-outline-deep),
+     3px 3px 0 var(--sdv-wood-outline-deep);
   letter-spacing: 0.02em;
 }
 
@@ -558,12 +572,40 @@ body {
   outline-offset: 1px;
 }
 
-/* Floating Corner Donate Button */
-.bn-floating-donate {
+/* Floating Corner Action Stack (GitHub Source Code above Donate) */
+.bn-floating-stack {
   position: fixed;
   right: 16px;
   bottom: 16px;
   z-index: var(--sdv-z-hud);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.bn-floating-btn {
+  text-decoration: none;
+  font-family: var(--sdv-font-display);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  padding: var(--sdv-space-1) var(--sdv-space-2);
+  gap: 8px;
+  text-shadow: 1px 1px 0 var(--sdv-parchment-highlight);
+}
+
+.bn-floating-btn__icon {
+  width: 24px;
+  height: 24px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.bn-floating-btn__coin {
+  width: 24px;
+  height: 24px;
 }
 
 /* Modal overflow safety + 2-column compact Donate layout (never overflows viewport) */
@@ -684,7 +726,7 @@ body {
     top: 10px;
     right: 10px;
   }
-  .bn-floating-donate {
+  .bn-floating-stack {
     right: 10px;
     bottom: 10px;
   }

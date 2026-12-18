@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
     <meta
       name="description"
       content="Bit-Numerology — Tra cứu Thần Số Học 3 hệ chuẩn (David Phillips, Pythagoras Hiện đại, Chaldean & Lưới Lạc Thư). Miễn phí 100%, chạy hoàn toàn trên trình duyệt, không lưu dữ liệu cá nhân."
@@ -10,11 +11,12 @@
     <title>Bit-Numerology — Thần Số Học 3 Hệ Pixel-Art</title>
   </head>
   <body class="sdv-root">
+    <div class="bn-scenic-bg" aria-hidden="true"></div>
     <main class="bn-app">
       <!-- Top Bar -->
       <header class="bn-topbar">
         <div class="bn-brand">
-          <span class="sdv-icon sdv-icon--star" aria-hidden="true"></span>
+          <img src="./logo-magic8.png" alt="Logo Magic 8-Ball Bit-Numerology" class="bn-brand__logo sdv-pixelated" width="44" height="44" />
           <h1 class="bn-brand__name">Bit-Numerology</h1>
         </div>
 
@@ -230,10 +232,20 @@
       </footer>
     </main>
 
-    <!-- Floating Corner Donate Button -->
-    <div class="bn-floating-donate no-print">
-      <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn" data-sdv-modal-open="donate-modal">
-        <span class="sdv-icon sdv-icon--coin" aria-hidden="true"></span>
+    <!-- Floating Corner Stack: GitHub Source Code + Donate -->
+    <div class="bn-floating-stack no-print">
+      <a
+        id="github-repo-link"
+        href="https://github.com/longme179/Bit-Numerology"
+        target="_blank"
+        rel="noopener"
+        class="sdv-9slice sdv-frame-btn sdv-btn bn-floating-btn"
+      >
+        <img src="./icon-github.png" alt="" class="bn-floating-btn__icon sdv-pixelated" width="24" height="24" aria-hidden="true" />
+        <span>Mã nguồn</span>
+      </a>
+      <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn bn-floating-btn" data-sdv-modal-open="donate-modal">
+        <span class="sdv-icon sdv-icon--coin bn-floating-btn__coin" aria-hidden="true"></span>
         <span id="donate-btn-label">Mời cà phê</span>
       </button>
     </div>
