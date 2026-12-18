@@ -120,10 +120,10 @@ export function initPixelDatePicker(
         viewMonth += delta;
         if (viewMonth < 0) {
           viewMonth = 11;
-          viewYear = Math.max(minYear, viewYear - 1);
+          viewYear = Math.max(1900, viewYear - 1);
         } else if (viewMonth > 11) {
           viewMonth = 0;
-          viewYear = Math.min(maxYear, viewYear + 1);
+          viewYear = Math.min(2100, viewYear + 1);
         }
         renderCalendar();
       });

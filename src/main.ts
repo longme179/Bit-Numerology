@@ -348,7 +348,7 @@ function renderOverviewTab(r: FullReading) {
         </div>
         <p class="sdv-body-text bn-typewriter" data-tw-summary>${esc(destArch.summary)}</p>
         <p class="sdv-body-text sdv-muted">
-          <strong>Tên đang đọc theo Chaldean:</strong> "${esc(chaldean.activeNameUsed)}" (${chaldean.activeNameSource === 'nickname' ? 'từ ô Biệt danh / Tên thường gọi' : 'từ ô Tên chính vì bạn để trống Biệt danh'}).
+          <strong>Tên đang đọc theo Chaldean:</strong> "${esc(chaldean.activeNameUsed)}" (${chaldean.activeNameSource === 'nickname' ? 'từ ô Biệt danh / Tên thường gọi' : 'từ ô Tên chính vì Biệt danh trống hoặc không có chữ cái'}).
         </p>
         <div>${registerTrace('ch-dest', chaldean.destinyNumber.trace)}</div>
       </div>
