@@ -27,6 +27,45 @@
           <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" data-set-theme="night" aria-pressed="false">Đêm sao</button>
           <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn" data-sdv-modal-open="about-modal">Khoa học &amp; Nguồn</button>
         </div>
+
+        <!-- Floating Corner Stack on Desktop; docked into Header (Row 1 + Row 3) on Mobile -->
+        <div class="bn-floating-stack no-print">
+          <button
+            id="btn-audio-toggle"
+            type="button"
+            class="sdv-9slice sdv-frame-btn sdv-btn bn-audio-btn"
+            data-sdv-sound="none"
+            aria-pressed="false"
+            aria-label="Bật hoặc tắt nhạc nền và âm thanh hiệu ứng"
+            title="Bật nhạc nền & hiệu ứng âm thanh (SFX)"
+          >
+            <img
+              id="icon-audio-state"
+              src="./icon-sound-off.png"
+              alt=""
+              class="bn-audio-btn__icon sdv-pixelated"
+              width="26"
+              height="26"
+              aria-hidden="true"
+            />
+          </button>
+          <div class="bn-floating-links">
+            <a
+              id="github-repo-link"
+              href="https://github.com/longme179/Bit-Numerology"
+              target="_blank"
+              rel="noopener"
+              class="sdv-9slice sdv-frame-btn sdv-btn bn-floating-btn"
+            >
+              <img src="./icon-github.png" alt="" class="bn-floating-btn__icon sdv-pixelated" width="24" height="24" aria-hidden="true" />
+              <span>Mã nguồn</span>
+            </a>
+            <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn bn-floating-btn" data-sdv-modal-open="donate-modal">
+              <span class="sdv-icon sdv-icon--coin bn-floating-btn__coin" aria-hidden="true"></span>
+              <span id="donate-btn-label">Mời cà phê</span>
+            </button>
+          </div>
+        </div>
       </header>
 
       <!-- Step 1: 3-School Selector + Input Form + Save Slots -->
@@ -232,43 +271,6 @@
         <span id="today-chip"></span>
       </footer>
     </main>
-
-    <!-- Floating Corner Stack: 1:1 Audio Toggle + GitHub Source Code + Donate -->
-    <div class="bn-floating-stack no-print">
-      <button
-        id="btn-audio-toggle"
-        type="button"
-        class="sdv-9slice sdv-frame-btn sdv-btn bn-audio-btn"
-        data-sdv-sound="none"
-        aria-pressed="false"
-        aria-label="Bật hoặc tắt nhạc nền và âm thanh hiệu ứng"
-        title="Bật nhạc nền & hiệu ứng âm thanh (SFX)"
-      >
-        <img
-          id="icon-audio-state"
-          src="./icon-sound-off.png"
-          alt=""
-          class="bn-audio-btn__icon sdv-pixelated"
-          width="26"
-          height="26"
-          aria-hidden="true"
-        />
-      </button>
-      <a
-        id="github-repo-link"
-        href="https://github.com/longme179/Bit-Numerology"
-        target="_blank"
-        rel="noopener"
-        class="sdv-9slice sdv-frame-btn sdv-btn bn-floating-btn"
-      >
-        <img src="./icon-github.png" alt="" class="bn-floating-btn__icon sdv-pixelated" width="24" height="24" aria-hidden="true" />
-        <span>Mã nguồn</span>
-      </a>
-      <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn bn-floating-btn" data-sdv-modal-open="donate-modal">
-        <span class="sdv-icon sdv-icon--coin bn-floating-btn__coin" aria-hidden="true"></span>
-        <span id="donate-btn-label">Mời cà phê</span>
-      </button>
-    </div>
 
     <!-- Transparent Step-by-Step Math Modal -->
     <div id="trace-modal" class="sdv-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="trace-modal-title" hidden>

@@ -610,6 +610,12 @@ body {
   display: block;
 }
 
+.bn-floating-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .bn-floating-btn {
   width: 100%;
   text-decoration: none;
@@ -756,5 +762,141 @@ body {
   .bn-floating-stack {
     right: 10px;
     bottom: 10px;
+  }
+}
+
+/* Mobile-only compact header docking (Style 1) & integer 2x typography scale */
+@media (max-width: 680px) {
+  :root[data-sdv-scale] {
+    --sdv-scale: 2;
+    --sdv-px: 2px;
+    --sdv-text-xs: 11px;
+    --sdv-text-sm: 14px;
+    --sdv-text-md: 18px;
+    --sdv-text-lg: 22px;
+    --sdv-text-xl: 25px;
+    --sdv-text-2xl: 32px;
+    --sdv-leading-body: 1.38;
+  }
+
+  .bn-app {
+    padding: 10px 8px 24px;
+    gap: 10px;
+  }
+
+  /* Header Grid: Row 1 = Brand + 1:1 Speaker | Row 2 = Theme/About | Row 3 = GitHub + Donate */
+  .bn-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bn-brand {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .bn-brand__logo {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+
+  .bn-brand__name {
+    font-size: 26px;
+    line-height: 1.05;
+  }
+
+  .bn-floating-stack {
+    position: static;
+    right: auto;
+    bottom: auto;
+    display: contents;
+  }
+
+  .bn-audio-btn {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    width: 40px;
+    height: 40px;
+  }
+
+  .bn-audio-btn__icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .bn-topbar__actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    gap: 6px;
+  }
+
+  .bn-topbar__actions .sdv-btn {
+    font-size: 16px;
+    padding: 4px 10px;
+  }
+
+  .bn-floating-links {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-direction: row;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .bn-floating-btn {
+    flex: 1 1 0;
+    width: auto;
+    font-size: 16px;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .bn-floating-btn__icon,
+  .bn-floating-btn__coin {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Tighter mobile body/card copy to save vertical space */
+  .bn-sys-card__desc {
+    font-size: 16px;
+  }
+
+  .bn-hero__number {
+    font-size: 42px;
+  }
+
+  .bn-metric-card__label {
+    font-size: 14px;
+  }
+
+  .bn-metric-card__val {
+    font-size: 32px;
+  }
+
+  .bn-metric-card__desc {
+    font-size: 18px;
+  }
+
+  .bn-metric-card__trace-line {
+    font-size: 16px;
+  }
+
+  .bn-app .sdv-subtitle {
+    font-size: 15px;
+  }
+
+  .bn-table {
+    font-size: 16px;
+  }
+
+  .bn-prompt-pre {
+    font-size: 15px;
   }
 }
