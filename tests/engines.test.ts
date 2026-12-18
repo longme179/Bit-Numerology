@@ -263,4 +263,14 @@ describe('5. Cross-System Full Reading & Comparison', () => {
     expect(full.comparison.hasCoreDifference).toBe(true);
     expect(full.comparison.diffs.length).toBe(3);
   });
+
+  it('rejects non-alphabetic names cleanly', () => {
+    expect(() =>
+      computeFullReading({
+        familyMiddleName: '123',
+        givenName: '456',
+        birthDate: '1995-08-14',
+      })
+    ).toThrow();
+  });
 });

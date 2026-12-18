@@ -761,6 +761,9 @@ function renderExportTab(r: FullReading) {
     });
   };
   redraw();
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(redraw).catch(() => {});
+  }
 
   el.querySelectorAll<HTMLButtonElement>('[data-png-ratio]').forEach((btn) => {
     btn.addEventListener('click', () => {

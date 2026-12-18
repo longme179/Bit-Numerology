@@ -255,24 +255,30 @@
 
     <!-- Static QR Donate Modal -->
     <div id="donate-modal" class="sdv-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title" hidden>
-      <div class="sdv-modal">
+      <div class="sdv-modal bn-donate-modal">
         <button type="button" class="sdv-close-btn" data-sdv-modal-close aria-label="Đóng bảng ủng hộ">
           <span class="sdv-icon sdv-icon--close" aria-hidden="true"></span>
         </button>
         <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
           <h2 id="donate-modal-title" class="sdv-title">Ủng Hộ Tác Giả</h2>
-          <p id="donate-message" class="sdv-body-text"></p>
-          <ul id="donate-commitments" class="sdv-body-text" style="margin: 0; padding-left: 20px;"></ul>
-          <hr class="sdv-divider" />
-          <img id="donate-qr-img" class="bn-qr-img" alt="Mã QR chuyển khoản ủng hộ tác giả" />
-          <div id="donate-bank-info" class="sdv-body-text" style="text-align: center;"></div>
-          <div class="bn-row" style="justify-content: center;">
-            <a id="donate-download-link" class="sdv-9slice sdv-frame-btn-amber sdv-btn" style="text-decoration: none;" download>
-              Tải ảnh QR về máy
-            </a>
-            <button type="button" id="donate-copy-stk" class="sdv-9slice sdv-frame-btn sdv-btn">
-              Copy Số Tài Khoản
-            </button>
+          <div class="bn-donate-layout">
+            <div class="bn-stack">
+              <p id="donate-message" class="sdv-body-text"></p>
+              <ul id="donate-commitments" class="sdv-body-text" style="margin: 0; padding-left: 20px;"></ul>
+              <hr class="sdv-divider" />
+              <div id="donate-bank-info" class="sdv-body-text"></div>
+              <div class="bn-row">
+                <a id="donate-download-link" class="sdv-9slice sdv-frame-btn-amber sdv-btn" style="text-decoration: none;" download>
+                  Tải ảnh QR về máy
+                </a>
+                <button type="button" id="donate-copy-stk" class="sdv-9slice sdv-frame-btn sdv-btn">
+                  Copy Số Tài Khoản
+                </button>
+              </div>
+            </div>
+            <div>
+              <img id="donate-qr-img" class="bn-qr-img" alt="Mã QR chuyển khoản ủng hộ tác giả" />
+            </div>
           </div>
         </article>
       </div>

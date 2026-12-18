@@ -1,7 +1,7 @@
 import { calculateChaldean } from './chaldean';
 import { compareSystems } from './compare';
 import { calculateModern } from './modern';
-import { todayIsoDate } from './normalizer';
+import { normalizeVietnamese, todayIsoDate } from './normalizer';
 import { calculatePhillips } from './phillips';
 import type { BirthInput, FullReading } from './types';
 
@@ -21,6 +21,9 @@ export function computeFullReading(raw: BirthInput): FullReading {
 
   if (!familyMiddleName || !givenName) {
     throw new Error('Vui lòng nhập đầy đủ cả [Họ & Tên đệm] và [Tên chính].');
+  }
+  if (!normalizeVietnamese(familyMiddleName) || !normalizeVietnamese(givenName)) {
+    throw new Error('[Họ & Tên đệm] và [Tên chính] phải chứa chữ cái Tiếng Việt / Latinh hợp lệ.');
   }
 
   const normalizedInput: BirthInput = {

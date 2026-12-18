@@ -80,8 +80,8 @@ export function initPixelDatePicker(
 
     popoverEl.innerHTML = `
       <div class="bn-dp__header">
-        <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn bn-dp__nav" data-dp-nav="-1" aria-label="Tháng trước">
-          <span class="sdv-icon sdv-icon--arrow-left" aria-hidden="true"></span>
+        <button type="button" class="bn-dp__nav" data-dp-nav="-1" aria-label="Tháng trước">
+          <span class="sdv-icon sdv-icon--arrow-left bn-dp__arrow" aria-hidden="true"></span>
         </button>
 
         <div class="bn-dp__selects">
@@ -93,8 +93,8 @@ export function initPixelDatePicker(
           </select>
         </div>
 
-        <button type="button" class="sdv-9slice sdv-frame-btn sdv-btn bn-dp__nav" data-dp-nav="1" aria-label="Tháng sau">
-          <span class="sdv-icon sdv-icon--arrow-right" aria-hidden="true"></span>
+        <button type="button" class="bn-dp__nav" data-dp-nav="1" aria-label="Tháng sau">
+          <span class="sdv-icon sdv-icon--arrow-right bn-dp__arrow" aria-hidden="true"></span>
         </button>
       </div>
 
@@ -113,7 +113,8 @@ export function initPixelDatePicker(
     `;
 
     popoverEl.querySelectorAll<HTMLButtonElement>('[data-dp-nav]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
         const delta = Number(btn.dataset.dpNav);
         viewMonth += delta;
         if (viewMonth < 0) {
@@ -128,11 +129,13 @@ export function initPixelDatePicker(
     });
 
     popoverEl.querySelector<HTMLSelectElement>('[data-dp-month]')?.addEventListener('change', (e) => {
+      e.stopPropagation();
       viewMonth = Number((e.target as HTMLSelectElement).value);
       renderCalendar();
     });
 
     popoverEl.querySelector<HTMLSelectElement>('[data-dp-year]')?.addEventListener('change', (e) => {
+      e.stopPropagation();
       viewYear = Number((e.target as HTMLSelectElement).value);
       renderCalendar();
     });
@@ -169,15 +172,21 @@ export function initPixelDatePicker(
     }
   };
 
-  toggleBtn.addEventListener('click', toggle);
+  // Prevent clicks inside popover (even when innerHTML re-renders!) from triggering outside-close
+  popoverEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+
+  toggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggle();
+  });
 
   // Allow direct manual DD/MM/YYYY typing
   displayInput.addEventListener('change', () => {
     const parsed = parseDisplayToIso(displayInput.value);
     if (parsed) {
       syncInputs(parsed, true);
-    } else {
-      displayInput.value = isoToDisplay(selectedIso);
     }
   });
 
@@ -206,7 +215,7 @@ export function initPixelDatePicker(
         syncInputs(parsed, false);
         return parsed;
       }
-      return selectedIso;
+      throw new Error(`Ngày sinh "${displayInput.value}" không hợp lệ (cần đúng dạng DD/MM/YYYY, ví dụ 14/08/1995).`);
     },
   };
 }

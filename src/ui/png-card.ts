@@ -54,6 +54,22 @@ function drawStatTile(ctx: CanvasRenderingContext2D, x: number, y: number, w: nu
   ctx.fillText(val, x + w / 2, y + h - 18);
 }
 
+function fitFont(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxW: number,
+  buildFont: (px: number) => string,
+  startPx: number,
+  minPx = 16
+): string {
+  for (let px = startPx; px >= minPx; px -= 2) {
+    const f = buildFont(px);
+    ctx.font = f;
+    if (ctx.measureText(text).width <= maxW) return f;
+  }
+  return buildFont(minPx);
+}
+
 /**
  * Draw crisp RPG Pixel Character Stat Card onto a Canvas element and return data URL.
  */
@@ -120,15 +136,18 @@ export function renderPngStatCard(
     ? 'Chế độ ẩn thông tin cá nhân'
     : `Ngày sinh: ${input.birthDate.split('-').reverse().join('/')}`;
 
+  const maxTextW = W - pad * 2 - 56;
+
   // Header Banner
   ctx.textAlign = 'center';
   ctx.fillStyle = '#9B2C16';
-  ctx.font = 'bold 20px ArkPixel, VT323, monospace';
+  ctx.font = fitFont(ctx, `★ ${SITE_CONFIG.siteName.toUpperCase()} • ${sysTitle} ★`, maxTextW, (p) => `bold ${p}px ArkPixel, VT323, monospace`, 20, 14);
   ctx.fillText(`★ ${SITE_CONFIG.siteName.toUpperCase()} • ${sysTitle} ★`, W / 2, pad + 56);
 
-  // Character Name
+  // Character Name (auto-fit so long Vietnamese names never clip)
+  const nameFont = fitFont(ctx, displayName, maxTextW, (p) => `bold ${p}px Handjet, VT323, monospace`, 42, 24);
+  ctx.font = nameFont;
   ctx.fillStyle = '#E4AE6E';
-  ctx.font = 'bold 42px Handjet, VT323, monospace';
   ctx.fillText(displayName, W / 2 + 2, pad + 110);
   ctx.fillStyle = '#44121C';
   ctx.fillText(displayName, W / 2, pad + 108);
@@ -152,7 +171,7 @@ export function renderPngStatCard(
   // Archetype Title + Keywords
   const titleY = crestY + crestH + 38;
   ctx.fillStyle = '#44121C';
-  ctx.font = 'bold 30px Handjet, VT323, monospace';
+  ctx.font = fitFont(ctx, arch.title, maxTextW, (p) => `bold ${p}px Handjet, VT323, monospace`, 30, 18);
   ctx.fillText(arch.title, W / 2, titleY);
 
   // 3 Keyword Badges
@@ -221,19 +240,22 @@ export function renderPngStatCard(
   ctx.textAlign = 'center';
   if (opts.system === 'chaldean' && chaldean.cheiroName.compound) {
     const comp = getChaldeanCompound(chaldean.cheiroName.compound);
+    const compHdr = `SỐ GHÉP ${chaldean.cheiroName.compound}: ${comp?.symbolName ?? ''}`;
     ctx.fillStyle = '#9B2C16';
-    ctx.font = 'bold 22px Handjet, VT323, monospace';
-    ctx.fillText(`SỐ GHÉP ${chaldean.cheiroName.compound}: ${comp?.symbolName ?? ''}`, W / 2, bannerY + 34);
+    ctx.font = fitFont(ctx, compHdr, innerW - 24, (p) => `bold ${p}px Handjet, VT323, monospace`, 22, 16);
+    ctx.fillText(compHdr, W / 2, bannerY + 34);
+    const compSub = comp ? `${comp.categoryLabelVi} • Hành tinh: ${chaldean.destinyPlanet.western}` : '';
     ctx.fillStyle = '#44121C';
-    ctx.font = '20px VT323, monospace';
-    ctx.fillText(comp ? `${comp.categoryLabelVi} • Hành tinh: ${chaldean.destinyPlanet.western}` : '', W / 2, bannerY + 64);
+    ctx.font = fitFont(ctx, compSub, innerW - 24, (p) => `${p}px VT323, monospace`, 20, 15);
+    ctx.fillText(compSub, W / 2, bannerY + 64);
   } else {
+    const pyHdr = `KHÍ SẮC NĂM CÁ NHÂN ${py}: ${pyInfo.theme.toUpperCase()}`;
     ctx.fillStyle = '#9B2C16';
-    ctx.font = 'bold 22px Handjet, VT323, monospace';
-    ctx.fillText(`KHÍ SẮC NĂM CÁ NHÂN ${py}: ${pyInfo.theme.toUpperCase()}`, W / 2, bannerY + 36);
+    ctx.font = fitFont(ctx, pyHdr, innerW - 24, (p) => `bold ${p}px Handjet, VT323, monospace`, 22, 15);
+    ctx.fillText(pyHdr, W / 2, bannerY + 36);
     ctx.fillStyle = '#44121C';
-    ctx.font = '21px VT323, monospace';
     const shortAdvice = pyInfo.advice.length > 58 ? pyInfo.advice.slice(0, 56) + '…' : pyInfo.advice;
+    ctx.font = fitFont(ctx, shortAdvice, innerW - 24, (p) => `${p}px VT323, monospace`, 21, 15);
     ctx.fillText(shortAdvice, W / 2, bannerY + 66);
   }
 

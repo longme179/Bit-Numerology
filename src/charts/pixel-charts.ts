@@ -362,41 +362,41 @@ export function renderLoShuSvg(loShu: ChaldeanResult['loShu']): string {
  */
 export function renderPyramidSvg(peaks: PeakCycle[], label = 'Kim Tự Tháp 4 Đỉnh Cao'): string {
   const [p1, p2, p3, p4] = peaks;
-  const w = 460;
-  const h = 276;
+  const w = 540;
+  const h = 284;
 
   return `
     <svg viewBox="0 0 ${w} ${h}" class="chart-svg chart-svg--wide" shape-rendering="crispEdges" role="img" aria-label="${label}">
       <rect x="2" y="2" width="${w - 4}" height="${h - 4}" fill="#FFE4B3" stroke="#44121C" stroke-width="4"/>
-      <!-- Pyramid structure lines -->
-      <polyline points="60,224 230,36 400,224" fill="none" stroke="#853605" stroke-width="3"/>
-      <polyline points="118,224 230,104 342,224" fill="none" stroke="#B14E05" stroke-width="3"/>
-      <polyline points="60,224 145,162 230,224 315,162 400,224" fill="none" stroke="#DC7B05" stroke-width="3"/>
-      <line x1="40" y1="224" x2="420" y2="224" stroke="#44121C" stroke-width="3"/>
+      <!-- Pyramid structure lines (centered at x=270, kept well clear of side labels) -->
+      <polyline points="122,230 270,38 418,230" fill="none" stroke="#853605" stroke-width="3"/>
+      <polyline points="172,230 270,106 368,230" fill="none" stroke="#B14E05" stroke-width="3"/>
+      <polyline points="122,230 196,166 270,230 344,166 418,230" fill="none" stroke="#DC7B05" stroke-width="3"/>
+      <line x1="100" y1="230" x2="440" y2="230" stroke="#44121C" stroke-width="3"/>
 
       <!-- Peak 4 (Top) -->
-      <rect x="202" y="16" width="56" height="36" fill="#FA9305" stroke="#44121C" stroke-width="3"/>
-      <text x="230" y="42" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="26" fill="#44121C">${p4.display}</text>
-      <text x="268" y="40" font-family="VT323, monospace" font-size="20" fill="#44121C">Đỉnh 4 (${p4.peakAge}t • ${p4.peakYear})</text>
+      <rect x="242" y="18" width="56" height="36" fill="#FA9305" stroke="#44121C" stroke-width="3"/>
+      <text x="270" y="44" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="26" fill="#44121C">${p4.display}</text>
+      <text x="310" y="42" font-family="VT323, monospace" font-size="21" fill="#44121C">Đỉnh 4 (${p4.peakAge}t • ${p4.peakYear})</text>
 
       <!-- Peak 3 -->
-      <rect x="202" y="84" width="56" height="34" fill="#FFD284" stroke="#44121C" stroke-width="3"/>
-      <text x="230" y="109" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="24" fill="#44121C">${p3.display}</text>
-      <text x="268" y="107" font-family="VT323, monospace" font-size="20" fill="#44121C">Đỉnh 3 (${p3.peakAge}t • ${p3.peakYear})</text>
+      <rect x="242" y="86" width="56" height="34" fill="#FFD284" stroke="#44121C" stroke-width="3"/>
+      <text x="270" y="111" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="24" fill="#44121C">${p3.display}</text>
+      <text x="342" y="109" font-family="VT323, monospace" font-size="21" fill="#44121C">Đỉnh 3 (${p3.peakAge}t • ${p3.peakYear})</text>
 
-      <!-- Peak 1 (Left) -->
-      <rect x="117" y="144" width="56" height="34" fill="#FFF0BA" stroke="#44121C" stroke-width="3"/>
-      <text x="145" y="169" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="24" fill="#44121C">${p1.display}</text>
-      <text x="16" y="158" font-family="VT323, monospace" font-size="20" fill="#44121C">Đ1: ${p1.peakAge}t</text>
-      <text x="16" y="178" font-family="VT323, monospace" font-size="19" fill="#853605">(${p1.peakYear})</text>
+      <!-- Peak 1 (Left — full Vietnamese label, never abbreviated) -->
+      <rect x="168" y="148" width="56" height="34" fill="#FFF0BA" stroke="#44121C" stroke-width="3"/>
+      <text x="196" y="173" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="24" fill="#44121C">${p1.display}</text>
+      <text x="16" y="160" font-family="VT323, monospace" font-size="21" fill="#44121C">Đỉnh 1: ${p1.peakAge}t</text>
+      <text x="16" y="182" font-family="VT323, monospace" font-size="20" fill="#853605">(Năm ${p1.peakYear})</text>
 
-      <!-- Peak 2 (Right) -->
-      <rect x="287" y="144" width="56" height="34" fill="#FFF0BA" stroke="#44121C" stroke-width="3"/>
-      <text x="315" y="169" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="24" fill="#44121C">${p2.display}</text>
-      <text x="352" y="158" font-family="VT323, monospace" font-size="20" fill="#44121C">Đ2: ${p2.peakAge}t</text>
-      <text x="352" y="178" font-family="VT323, monospace" font-size="19" fill="#853605">(${p2.peakYear})</text>
+      <!-- Peak 2 (Right — full Vietnamese label, never abbreviated) -->
+      <rect x="316" y="148" width="56" height="34" fill="#FFF0BA" stroke="#44121C" stroke-width="3"/>
+      <text x="344" y="173" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="24" fill="#44121C">${p2.display}</text>
+      <text x="524" y="160" text-anchor="end" font-family="VT323, monospace" font-size="21" fill="#44121C">Đỉnh 2: ${p2.peakAge}t</text>
+      <text x="524" y="182" text-anchor="end" font-family="VT323, monospace" font-size="20" fill="#853605">(Năm ${p2.peakYear})</text>
 
-      <text x="230" y="256" text-anchor="middle" font-family="VT323, monospace" font-size="20" fill="#5B2B2A">4 giai đoạn trưởng thành (mỗi chu kỳ giữa 9 năm)</text>
+      <text x="270" y="262" text-anchor="middle" font-family="VT323, monospace" font-size="21" fill="#5B2B2A">4 giai đoạn trưởng thành (mỗi chu kỳ giữa 9 năm)</text>
     </svg>
   `;
 }
