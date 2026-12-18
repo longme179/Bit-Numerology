@@ -149,7 +149,8 @@ export function initPointerParticles(
       rafId = window.requestAnimationFrame(step);
     } else {
       running = false;
-      if (particles.length === 0) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = [];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
   };
 

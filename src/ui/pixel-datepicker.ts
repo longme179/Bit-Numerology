@@ -63,8 +63,9 @@ export function initPixelDatePicker(
     const daysInMonth = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
 
     const years: number[] = [];
-    const maxYear = new Date().getFullYear();
-    for (let y = maxYear; y >= 1920; y--) years.push(y);
+    const minYear = Math.min(1920, viewYear);
+    const maxYear = Math.max(new Date().getFullYear(), viewYear);
+    for (let y = maxYear; y >= minYear; y--) years.push(y);
 
     const cells: string[] = [];
     for (let i = 0; i < startOffset; i++) {
@@ -119,7 +120,7 @@ export function initPixelDatePicker(
         viewMonth += delta;
         if (viewMonth < 0) {
           viewMonth = 11;
-          viewYear = Math.max(1920, viewYear - 1);
+          viewYear = Math.max(minYear, viewYear - 1);
         } else if (viewMonth > 11) {
           viewMonth = 0;
           viewYear = Math.min(maxYear, viewYear + 1);

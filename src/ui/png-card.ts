@@ -44,13 +44,13 @@ function drawStatTile(ctx: CanvasRenderingContext2D, x: number, y: number, w: nu
   ctx.fillStyle = '#FFE5BA';
   ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
 
-  ctx.fillStyle = '#9B2C16';
-  ctx.font = '18px ArkPixel, VT323, monospace';
   ctx.textAlign = 'center';
+  ctx.fillStyle = '#9B2C16';
+  ctx.font = fitFont(ctx, label, w - 18, (p) => `${p}px ArkPixel, VT323, monospace`, 17, 11);
   ctx.fillText(label, x + w / 2, y + 28);
 
   ctx.fillStyle = '#44121C';
-  ctx.font = 'bold 42px Handjet, VT323, monospace';
+  ctx.font = fitFont(ctx, val, w - 18, (p) => `bold ${p}px Handjet, VT323, monospace`, 40, 22);
   ctx.fillText(val, x + w / 2, y + h - 18);
 }
 
@@ -162,8 +162,9 @@ export function renderPngStatCard(
   const crestX = (W - crestW) / 2;
   const crestY = pad + 158;
   drawWoodFrame(ctx, crestX, crestY, crestW, crestH, '#FFF0BA');
+  const heroFont = fitFont(ctx, heroNum, crestW - 36, (p) => `bold ${p}px Handjet, VT323, monospace`, 74, 42);
+  ctx.font = heroFont;
   ctx.fillStyle = '#E4AE6E';
-  ctx.font = 'bold 78px Handjet, VT323, monospace';
   ctx.fillText(heroNum, W / 2 + 3, crestY + 91);
   ctx.fillStyle = '#44121C';
   ctx.fillText(heroNum, W / 2, crestY + 88);
@@ -187,7 +188,7 @@ export function renderPngStatCard(
     ctx.fillStyle = '#FA9305';
     ctx.fillRect(bx + 3, kwY + 3, kwW - 6, 32);
     ctx.fillStyle = '#44121C';
-    ctx.font = 'bold 20px VT323, monospace';
+    ctx.font = fitFont(ctx, kw, kwW - 14, (p) => `bold ${p}px VT323, monospace`, 20, 14);
     ctx.fillText(kw, bx + kwW / 2, kwY + 25);
   });
 
@@ -259,10 +260,11 @@ export function renderPngStatCard(
     ctx.fillText(shortAdvice, W / 2, bannerY + 66);
   }
 
-  // Footer Website Watermark
+  // Footer Website Watermark (auto-fit so Story 9:16 never clips edges)
+  const footerText = `Tra cứu miễn phí & bảo mật tại: ${SITE_CONFIG.siteUrl}`;
   ctx.fillStyle = '#853605';
-  ctx.font = '18px Tiny5, VT323, monospace';
-  ctx.fillText(`Tra cứu miễn phí & bảo mật tại: ${SITE_CONFIG.siteUrl}`, W / 2, H - pad - 24);
+  ctx.font = fitFont(ctx, footerText, maxTextW, (p) => `${p}px Tiny5, VT323, monospace`, 18, 11);
+  ctx.fillText(footerText, W / 2, H - pad - 24);
 
   return canvas.toDataURL('image/png');
 }

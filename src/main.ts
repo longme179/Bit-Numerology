@@ -297,8 +297,22 @@ function renderOverviewTab(r: FullReading) {
       <h3 class="sdv-subtitle">Bộ 5 Chỉ Số Cốt Lõi &amp; Các Chỉ Số Phụ Chuyên Sâu</h3>
       <div class="bn-metrics-grid">
         ${metricCard('mod-exp', 'Sứ Mệnh (Expression)', modern.expression, getArchetype(modern.expression.value).title)}
-        ${metricCard('mod-soul', 'Linh Hồn (Soul Urge)', modern.soulUrge, `Khát khao sâu thẳm: ${getArchetype(modern.soulUrge.value).keywords.join(', ')}.`)}
-        ${metricCard('mod-pers', 'Nhân Cách (Personality)', modern.personality, `Ấn tượng bên ngoài: ${getArchetype(modern.personality.value).keywords.join(', ')}.`)}
+        ${metricCard(
+          'mod-soul',
+          'Linh Hồn (Soul Urge)',
+          modern.soulUrge,
+          modern.soulUrge.value === 0
+            ? 'Họ tên hiện tại chưa có nguyên âm để rút gọn.'
+            : `Khát khao sâu thẳm: ${getArchetype(modern.soulUrge.value).keywords.join(', ')}.`
+        )}
+        ${metricCard(
+          'mod-pers',
+          'Nhân Cách (Personality)',
+          modern.personality,
+          modern.personality.value === 0
+            ? 'Họ tên hiện tại chưa có phụ âm để rút gọn.'
+            : `Ấn tượng bên ngoài: ${getArchetype(modern.personality.value).keywords.join(', ')}.`
+        )}
         ${metricCard('mod-bd', 'Ngày Sinh (Birthday)', modern.birthday, `Năng khiếu bẩm sinh ngày ${r.input.birthDate.slice(8, 10)}.`)}
         ${metricCard('mod-mat', 'Trưởng Thành (Maturity)', modern.maturity, 'Mục tiêu chín muồi rõ nét dần từ tuổi 35–40+.')}
         ${metricCard('mod-bal', 'Cân Bằng (Balance)', modern.balance, 'Phản ứng bản năng giúp giữ thăng bằng khi áp lực.')}
@@ -913,7 +927,7 @@ function readFormInput() {
   return { familyMiddleName, givenName, nickname, birthDate, yRule };
 }
 
-function runCalculation() {
+function runCalculation(): boolean {
   const errEl = document.getElementById('form-error');
   const resultsEl = document.getElementById('results-section');
   try {
@@ -922,11 +936,13 @@ function runCalculation() {
     if (errEl) errEl.hidden = true;
     if (resultsEl) resultsEl.hidden = false;
     setActiveSystem(activeSystem, false);
+    return true;
   } catch (err) {
     if (errEl) {
       errEl.textContent = err instanceof Error ? err.message : 'Dữ liệu nhập chưa hợp lệ.';
       errEl.hidden = false;
     }
+    return false;
   }
 }
 
@@ -1005,7 +1021,7 @@ function boot() {
   // Form submit
   document.getElementById('reading-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    runCalculation();
+    if (!runCalculation()) return;
     audioEngine?.playSfx('reveal');
     document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });

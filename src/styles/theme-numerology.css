@@ -31,7 +31,6 @@
 
 /* Force 100% crisp pixel typography & redesigned crisp 32x32 cursors */
 .sdv-root {
-  --sdv-scale: 3;
   --sdv-cursor-default: url('/cursor-default.png') 2 2, default;
   --sdv-cursor-pointer: url('/cursor-pointer.png') 10 2, pointer;
   background-color: var(--bn-bg);
@@ -53,10 +52,4 @@
   background-repeat: no-repeat, no-repeat;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-}
-
-@media (max-width: 640px) {
-  .sdv-root {
-    --sdv-scale: 2;
-  }
 }

@@ -1,4 +1,4 @@
-import type { BirthInput, NumerologySystem, YRuleMode } from '../engines';
+import { parseIsoDate, type BirthInput, type NumerologySystem, type YRuleMode } from '../engines';
 
 export interface SharedState {
   system: NumerologySystem;
@@ -25,6 +25,11 @@ export function parseShareUrl(search = window.location.search): SharedState | nu
   const gn = params.get('gn')?.trim();
   const dob = params.get('dob')?.trim();
   if (!fm || !gn || !dob) return null;
+  try {
+    parseIsoDate(dob);
+  } catch {
+    return null;
+  }
 
   const rawSys = params.get('sys');
   const system: NumerologySystem =

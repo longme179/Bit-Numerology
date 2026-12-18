@@ -1,4 +1,4 @@
-import { analyzeWords, digitsOfDate, parseIsoDate, reduceSingle, sumDigits } from './normalizer';
+import { analyzeWords, digitsOfDate, normalizeVietnamese, parseIsoDate, reduceSingle, sumDigits } from './normalizer';
 import type {
   BirthInput,
   ChaldeanResult,
@@ -128,10 +128,11 @@ export function calculateChaldean(input: BirthInput): ChaldeanResult {
     },
   };
 
-  // 3. Active Name (Chaldean uses Name in Use: nickname if provided, else givenName)
+  // 3. Active Name (Chaldean uses Name in Use: alphabetic nickname if valid, else givenName)
   const trimmedNick = (input.nickname ?? '').trim();
-  const activeNameUsed = trimmedNick || input.givenName.trim();
-  const activeNameSource: 'nickname' | 'givenName' = trimmedNick ? 'nickname' : 'givenName';
+  const hasAlphaNick = normalizeVietnamese(trimmedNick).length > 0;
+  const activeNameUsed = hasAlphaNick ? trimmedNick : input.givenName.trim();
+  const activeNameSource: 'nickname' | 'givenName' = hasAlphaNick ? 'nickname' : 'givenName';
 
   const { metric: goodmanName, words } = buildGoodmanMetric(
     `Số Tên Chaldean — Tổng thẳng (Linda Goodman) cho "${activeNameUsed}"`,

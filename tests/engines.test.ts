@@ -1,3 +1,4 @@
+import { parseShareUrl } from '../src/ui/url-share';
 import { describe, expect, it } from 'vitest';
 import {
   analyzeWords,
@@ -272,5 +273,34 @@ describe('5. Cross-System Full Reading & Comparison', () => {
         birthDate: '1995-08-14',
       })
     ).toThrow();
+  });
+
+  it('falls back to givenName in Chaldean when nickname has no alphabetic characters', () => {
+    const res = calculateChaldean({
+      familyMiddleName: 'Nguyễn Văn',
+      givenName: 'An',
+      nickname: '888 ★',
+      birthDate: '1995-08-14',
+    });
+    expect(res.activeNameSource).toBe('givenName');
+    expect(res.activeNameUsed).toBe('An');
+    expect(res.goodmanName.value).toBeGreaterThan(0);
+    expect(res.cheiroName.value).toBeGreaterThan(0);
+  });
+
+  it('preserves full Vietnamese planet names (Sao Thiên Vương / Sao Hải Vương) in comparison table', () => {
+    // 2009-09-02 -> Chaldean Destiny 4 (Sao Thiên Vương); 1995-08-11 -> sum=34 -> Destiny 7 (Sao Hải Vương)
+    const r4 = computeFullReading({ familyMiddleName: 'Phạm', givenName: 'Long', birthDate: '2009-09-02' });
+    const r7 = computeFullReading({ familyMiddleName: 'Phạm', givenName: 'Long', birthDate: '1995-08-11' });
+    expect(r4.comparison.diffs[0].chaldean).toContain('Sao Thiên Vương');
+    expect(r7.comparison.diffs[0].chaldean).toContain('Sao Hải Vương');
+  });
+
+  it('validates share URL dates and ignores impossible calendar dates', () => {
+    expect(parseShareUrl('?fm=Nguyen&gn=An&dob=2025-02-31')).toBeNull();
+    expect(parseShareUrl('?fm=Nguyen&gn=An&dob=invalid')).toBeNull();
+    const ok = parseShareUrl('?sys=chaldean&fm=Nguyen&gn=An&dob=1995-08-14');
+    expect(ok?.system).toBe('chaldean');
+    expect(ok?.input.birthDate).toBe('1995-08-14');
   });
 });

@@ -33,7 +33,7 @@ export function compareSystems(
     topic: 'Con số cốt lõi từ Ngày sinh',
     phillips: `Chủ Đạo ${phillips.rulingNumber.display}`,
     modern: `Đường Đời ${modern.lifePath.display}`,
-    chaldean: `Định Mệnh ${chaldean.destinyNumber.display} (${chaldean.destinyPlanet.western.split(' ')[0]} ${chaldean.destinyPlanet.western.split(' ')[1] ?? ''})`.trim(),
+    chaldean: `Định Mệnh ${chaldean.destinyNumber.display} (${chaldean.destinyPlanet.western.split('(')[0].trim()})`,
     explanation: coreExplain,
   });
 
