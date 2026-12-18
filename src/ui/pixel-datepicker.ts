@@ -44,9 +44,9 @@ export function initPixelDatePicker(
   popoverEl: HTMLElement,
   onChange?: (iso: string) => void
 ): PixelDatePickerHandle {
-  let selectedIso = hiddenInput.value || '1995-08-14';
-  let viewYear = Number(selectedIso.slice(0, 4)) || 1995;
-  let viewMonth = (Number(selectedIso.slice(5, 7)) || 8) - 1; // 0..11
+  let selectedIso = hiddenInput.value || '1971-10-02';
+  let viewYear = Number(selectedIso.slice(0, 4)) || 1971;
+  let viewMonth = (Number(selectedIso.slice(5, 7)) || 10) - 1; // 0..11
 
   const syncInputs = (iso: string, notify = false) => {
     selectedIso = iso;
@@ -218,7 +218,7 @@ export function initPixelDatePicker(
         syncInputs(parsed, false);
         return parsed;
       }
-      throw new Error(`Ngày sinh "${displayInput.value}" không hợp lệ (cần đúng dạng DD/MM/YYYY, ví dụ 14/08/1995).`);
+      throw new Error(`Ngày sinh "${displayInput.value}" không hợp lệ (cần đúng dạng DD/MM/YYYY, ví dụ 02/10/1971).`);
     },
     destroy: () => {
       document.removeEventListener('click', onDocClick);
