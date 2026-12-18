@@ -110,6 +110,15 @@ export const SCIENCE_SOURCES: ScienceSourceEntry[] = [
     findingVi: 'Công cụ đo nhanh 5 trục nhân cách Big Five (OCEAN) chuẩn học thuật, miễn phí cho mục đích giáo dục và tự khám phá.',
     limitVi: 'Bản rút gọn 10 câu chỉ mang tính phác thảo nhanh, không thay thế bộ đánh giá tâm lý chuyên sâu (NEO-PI-R).',
   },
+  {
+    id: 'hazan-shaver-gottman',
+    group: 'psychology',
+    groupLabelVi: 'Tâm Lý Học Tình Yêu',
+    citation: 'Hazan & Shaver (1987, JPSP) & John Gottman (1994, 1999)',
+    topicVi: 'Thuyết Gắn Bó (Attachment) & 4 Kỵ Sĩ Giao Tiếp Cặp Đôi',
+    findingVi: 'Chất lượng tình yêu phụ thuộc vào sự an toàn gắn bó và kỹ năng đối thoại (tránh 4 kỵ sĩ: Chỉ trích, Khinh miệt, Phòng thủ, Im lặng rút lui) hơn là sự trùng hợp ngày sinh.',
+    limitVi: 'Mọi cặp đôi đều có thể học và cải thiện kỹ năng giao tiếp theo thời gian.',
+  },
 ];
 
 /**

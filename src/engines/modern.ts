@@ -144,7 +144,11 @@ export function calculateModern(input: BirthInput, refIso: string): ModernResult
   const bdRed = reduceMaster(b.day, true);
   const birthday: NumberMetric = {
     value: b.day,
-    display: bdRed.karmicDebt ? `${bdRed.karmicDebt}/${bdRed.value}` : b.day >= 10 ? `${b.day}/${bdRed.value}` : String(b.day),
+    display: bdRed.karmicDebt
+      ? `${bdRed.karmicDebt}/${bdRed.value}`
+      : b.day >= 10
+        ? `${b.day}/${b.day === bdRed.value ? reduceSingle(b.day) : bdRed.value}`
+        : String(b.day),
     base: reduceSingle(b.day),
     isMaster: MASTERS.has(b.day),
     karmicDebt: bdRed.karmicDebt,

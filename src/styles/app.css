@@ -332,6 +332,10 @@ body {
   color: inherit;
 }
 
+.bn-save-chip--pick:hover {
+  background: var(--sdv-wood-glint);
+}
+
 .bn-save-chip__del {
   border: 0;
   background: var(--sdv-danger);
@@ -749,11 +753,13 @@ body {
   image-rendering: pixelated;
 }
 
-/* Prevent WoodTabs from colliding across wrapped rows on smaller screens */
+/* Prevent WoodTabs from colliding across wrapped rows; position: relative enables exact tab auto-centering */
 .bn-app .sdv-tabs__list {
+  position: relative;
   flex-wrap: nowrap;
   overflow-x: auto;
   overflow-y: visible;
+  scrollbar-width: thin;
   padding-bottom: calc(6 * var(--sdv-px));
   margin-bottom: calc(-6 * var(--sdv-px));
 }

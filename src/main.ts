@@ -22,6 +22,7 @@ import {
 } from './charts/pixel-charts';
 import { SITE_CONFIG } from './config/site-config';
 import { getChaldeanCompound } from './content/chaldean-compounds';
+import { LOVE_SCIENCE_TIPS } from './content/love-content';
 import { buildAiPrompts } from './content/prompts';
 import { SCIENCE_SOURCES, TIPI_ITEMS } from './content/science-sources';
 import {
@@ -32,9 +33,12 @@ import {
   PERSONAL_YEAR_CONTENT,
 } from './content/shared-numbers';
 import {
+  buildSoloLoveProfile,
+  computeCoupleCompatibility,
   computeFullReading,
   scoreTipiBigFive,
   todayIsoDate,
+  type CompatibilityDynamics,
   type FullReading,
   type NumberMetric,
   type NumerologySystem,
@@ -77,6 +81,15 @@ let audioEngine: CozyAudioController | null = null;
 let tipiAnswers: number[] = Array(10).fill(4);
 let tipiResult: TipiBigFiveResult | null = null;
 let tipiExpanded = false;
+let partnerDatePicker: PixelDatePickerHandle | null = null;
+let partnerDraft = {
+  familyMiddleName: '',
+  givenName: '',
+  nickname: '',
+  birthDate: '1996-05-20',
+};
+let partnerReading: FullReading | null = null;
+let coupleExpanded = false;
 
 function esc(str: string): string {
   return str
@@ -676,6 +689,324 @@ function renderCompareTab(r: FullReading) {
   `;
 }
 
+function dynamicsTagClass(d: CompatibilityDynamics): string {
+  if (d === 'harmony') return 'bn-tag--fortunate';
+  if (d === 'complement') return 'bn-tag--transform';
+  return 'bn-tag--caution';
+}
+
+function renderLoveTab(r: FullReading) {
+  const el = document.getElementById('tab-panel-love');
+  if (!el) return;
+
+  partnerDatePicker?.destroy();
+  partnerDatePicker = null;
+
+  const solo = buildSoloLoveProfile(r, activeSystem);
+  const slots = loadSaveSlots();
+  const couple = partnerReading ? computeCoupleCompatibility(r, partnerReading) : null;
+
+  const quickSlotsHtml = slots.length
+    ? `
+      <div class="bn-stack" style="gap: 6px;">
+        <span class="sdv-label">Chọn nhanh Người Ấy từ Save Slots trên máy bạn:</span>
+        <div class="bn-slots-bar">
+          ${slots
+            .map(
+              (s, i) => `
+            <button type="button" class="bn-save-chip bn-save-chip--pick" data-pick-partner-slot="${esc(s.id)}">
+              Slot ${i + 1}: ${esc(s.label)}
+            </button>`
+            )
+            .join('')}
+        </div>
+      </div>
+    `
+    : '';
+
+  const partnerFormHtml = coupleExpanded
+    ? `
+      <div class="bn-stack no-print">
+        ${quickSlotsHtml}
+        <form id="partner-form" class="bn-stack" novalidate>
+          <div class="bn-form-grid">
+            <div class="sdv-field">
+              <label class="sdv-label" for="partner-family">Họ &amp; Tên đệm Người Ấy *</label>
+              <input id="partner-family" type="text" class="sdv-9slice sdv-frame-input sdv-input" placeholder="VD: Trần Minh" value="${esc(partnerDraft.familyMiddleName)}" required />
+            </div>
+            <div class="sdv-field">
+              <label class="sdv-label" for="partner-given">Tên chính Người Ấy *</label>
+              <input id="partner-given" type="text" class="sdv-9slice sdv-frame-input sdv-input" placeholder="VD: Khang" value="${esc(partnerDraft.givenName)}" required />
+            </div>
+            <div class="sdv-field">
+              <label class="sdv-label" for="partner-nick">Biệt danh Người Ấy (tùy chọn, dùng cho Chaldean)</label>
+              <input id="partner-nick" type="text" class="sdv-9slice sdv-frame-input sdv-input" placeholder="Có thể để trống" value="${esc(partnerDraft.nickname)}" />
+            </div>
+            <div class="sdv-field">
+              <label class="sdv-label" for="partner-dob-display">Ngày sinh Người Ấy * (DD/MM/YYYY)</label>
+              <div class="bn-dp">
+                <input id="partner-dob" type="hidden" value="${esc(partnerDraft.birthDate)}" />
+                <div class="bn-dp__control">
+                  <input id="partner-dob-display" type="text" inputmode="numeric" class="sdv-9slice sdv-frame-input sdv-input" placeholder="DD/MM/YYYY" autocomplete="off" required />
+                  <button id="btn-partner-dob-picker" type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn bn-dp__toggle" aria-label="Mở lịch chọn ngày sinh Người Ấy" title="Chọn ngày sinh trên lịch pixel">
+                    <svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" class="sdv-pixelated" aria-hidden="true">
+                      <rect x="2" y="0" width="1" height="2" fill="#44121C"/>
+                      <rect x="7" y="0" width="1" height="2" fill="#44121C"/>
+                      <rect x="0" y="1" width="10" height="9" fill="#44121C"/>
+                      <rect x="1" y="2" width="8" height="2" fill="#D43200"/>
+                      <rect x="1" y="4" width="8" height="5" fill="#FFF0BA"/>
+                      <rect x="2" y="5" width="1" height="1" fill="#5B2B2A"/>
+                      <rect x="4" y="5" width="2" height="1" fill="#5B2B2A"/>
+                      <rect x="7" y="5" width="1" height="1" fill="#5B2B2A"/>
+                      <rect x="2" y="7" width="1" height="1" fill="#5B2B2A"/>
+                      <rect x="4" y="7" width="2" height="1" fill="#FA9305"/>
+                    </svg>
+                  </button>
+                </div>
+                <div id="partner-dob-popover" class="sdv-9slice sdv-frame-parchment bn-dp__popover" hidden></div>
+              </div>
+            </div>
+          </div>
+          <div class="bn-row">
+            <button type="submit" class="sdv-9slice sdv-frame-btn-amber sdv-btn" data-sdv-sound="none">
+              <span class="sdv-icon sdv-icon--star" aria-hidden="true"></span>
+              So Khớp 3 Hệ Ngay
+            </button>
+            ${
+              partnerReading
+                ? `<button type="button" id="btn-clear-partner" class="sdv-9slice sdv-frame-btn sdv-btn">Xóa hồ sơ Người Ấy</button>`
+                : ''
+            }
+          </div>
+          <div id="partner-form-error" class="bn-error" role="alert" hidden></div>
+        </form>
+      </div>
+    `
+    : '';
+
+  const coupleResultHtml = couple
+    ? `
+      <div class="bn-stack">
+        <hr class="sdv-divider" />
+        <div class="bn-metric-card__top" style="flex-wrap: wrap;">
+          <h3 class="sdv-subtitle">Đối Chiếu Tương Hợp: ${esc(couple.personALabel)} &amp; ${esc(couple.personBLabel)}</h3>
+          <button type="button" id="btn-copy-love-prompt" class="sdv-9slice sdv-frame-btn-amber sdv-btn no-print">
+            Copy AI Prompt Cặp Đôi
+          </button>
+        </div>
+        <div class="bn-science-grid">
+          <article class="sdv-9slice sdv-frame-slot sdv-card bn-stack" style="background: var(--sdv-parchment-letter);">
+            <span class="bn-tag ${dynamicsTagClass(couple.phillips.dynamics)}">HỆ 1 PHILLIPS • ${esc(couple.phillips.dynamicsLabelVi)}</span>
+            <h4 class="sdv-subtitle">Chủ Đạo ${esc(couple.phillips.rulingA)} ↔ ${esc(couple.phillips.rulingB)}</h4>
+            <p class="sdv-body-text">${esc(couple.phillips.summaryVi)}</p>
+            <p class="sdv-body-text bn-note-sm">
+              <strong>Bổ khuyết Biểu đồ 3×3:</strong><br/>
+              • Điểm chung ngày sinh: ${couple.phillips.sharedDigits.length ? couple.phillips.sharedDigits.join(', ') : 'Ít số trùng — góc nhìn đa dạng'}<br/>
+              • ${esc(couple.personALabel)} bù cho ${esc(couple.personBLabel)}: <strong>${couple.phillips.aFillsForB.length ? couple.phillips.aFillsForB.join(', ') : 'Không thiếu thêm'}</strong><br/>
+              • ${esc(couple.personBLabel)} bù cho ${esc(couple.personALabel)}: <strong>${couple.phillips.bFillsForA.length ? couple.phillips.bFillsForA.join(', ') : 'Không thiếu thêm'}</strong>
+            </p>
+            ${
+              couple.phillips.arrowsAFilledByB.length || couple.phillips.arrowsBFilledByA.length
+                ? `<p class="sdv-body-text sdv-muted bn-note-sm">
+                    ${couple.phillips.arrowsAFilledByB.length ? `• ${esc(couple.personBLabel)} giúp phá Mũi tên Trống của ${esc(couple.personALabel)}: ${esc(couple.phillips.arrowsAFilledByB.join(', '))}.<br/>` : ''}
+                    ${couple.phillips.arrowsBFilledByA.length ? `• ${esc(couple.personALabel)} giúp phá Mũi tên Trống của ${esc(couple.personBLabel)}: ${esc(couple.phillips.arrowsBFilledByA.join(', '))}.` : ''}
+                  </p>`
+                : ''
+            }
+          </article>
+
+          <article class="sdv-9slice sdv-frame-slot sdv-card bn-stack" style="background: var(--sdv-parchment-letter);">
+            <span class="bn-tag bn-tag--transform">HỆ 2 PYTHAGORAS HIỆN ĐẠI</span>
+            <h4 class="sdv-subtitle">3 Trục Cốt Lõi &amp; Cầu Nối Cặp Đôi (${couple.modern.coupleBridge})</h4>
+            ${couple.modern.axes
+              .map(
+                (ax) => `
+              <div>
+                <p class="sdv-body-text" style="margin:0;">
+                  <strong>${esc(ax.axisVi)}:</strong> ${esc(ax.valueA)} ↔ ${esc(ax.valueB)}
+                  <span class="bn-tag ${dynamicsTagClass(ax.dynamics)}">${esc(ax.dynamicsLabelVi)}</span>
+                </p>
+                <p class="sdv-body-text sdv-muted bn-note-sm" style="margin:2px 0 0;">${esc(ax.explanationVi)}</p>
+              </div>`
+              )
+              .join('')}
+            <p class="sdv-body-text bn-note-sm"><strong>${esc(couple.modern.bridgeNoteVi)}</strong></p>
+          </article>
+
+          <article class="sdv-9slice sdv-frame-slot sdv-card bn-stack" style="background: var(--sdv-parchment-letter);">
+            <span class="bn-tag ${dynamicsTagClass(couple.chaldean.destinyEval.dynamics)}">HỆ 3 CHALDEAN (CHEIRO)</span>
+            <h4 class="sdv-subtitle">Hành Tinh Chủ Quản Cặp Đôi</h4>
+            <p class="sdv-body-text" style="margin:0;">
+              <strong>Định Mệnh (Bhagyank):</strong> ${esc(couple.chaldean.destinyA)} ↔ ${esc(couple.chaldean.destinyB)}
+              <span class="bn-tag ${dynamicsTagClass(couple.chaldean.destinyEval.dynamics)}">${esc(couple.chaldean.destinyEval.labelVi)}</span>
+            </p>
+            <p class="sdv-body-text sdv-muted bn-note-sm">${esc(couple.chaldean.destinyEval.detailVi)}</p>
+            <p class="sdv-body-text" style="margin:0;">
+              <strong>Ngày Sinh (Psychic):</strong> ${esc(couple.chaldean.psychicA)} ↔ ${esc(couple.chaldean.psychicB)}
+              <span class="bn-tag ${dynamicsTagClass(couple.chaldean.psychicEval.dynamics)}">${esc(couple.chaldean.psychicEval.labelVi)}</span>
+            </p>
+            <p class="sdv-body-text sdv-muted bn-note-sm">${esc(couple.chaldean.psychicEval.detailVi)}</p>
+          </article>
+
+          <article class="sdv-9slice sdv-frame-slot sdv-card bn-stack" style="background: var(--sdv-parchment-letter);">
+            <span class="bn-tag bn-tag--fortunate">GÓC NHÌN KHOA HỌC CẶP ĐÔI</span>
+            <h4 class="sdv-subtitle">Độ Tuổi, Nhịp Sinh Học &amp; Giao Tiếp</h4>
+            <p class="sdv-body-text bn-note-sm">${esc(couple.science.ageStageNoteVi)}</p>
+            <p class="sdv-body-text bn-note-sm">${esc(couple.science.chronotypeNoteVi)}</p>
+            <p class="sdv-body-text sdv-muted bn-note-sm">${esc(couple.science.groundingNoteVi)}</p>
+          </article>
+        </div>
+      </div>
+    `
+    : '';
+
+  el.innerHTML = `
+    <h2 class="sdv-title">Tình Yêu &amp; Tương Hợp Cặp Đôi (3 Hệ + Tâm Lý Học)</h2>
+
+    <div class="bn-science-grid">
+      <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <span class="bn-tag bn-tag--fortunate">1 • PHONG CÁCH YÊU (SỐ ${esc(solo.coreDisplay)})</span>
+        <h3 class="sdv-subtitle">${esc(solo.coreProfile.styleTitleVi)}</h3>
+        <p class="sdv-body-text"><strong>Nhu cầu cảm xúc cốt lõi:</strong> ${esc(solo.coreProfile.emotionalNeedVi)}</p>
+        <p class="sdv-body-text"><strong>Điểm mạnh khi yêu:</strong> ${esc(solo.coreProfile.strengthsVi)}</p>
+        <p class="sdv-body-text sdv-muted bn-note-sm"><strong>Điểm mù cần tránh:</strong> ${esc(solo.coreProfile.blindSpotVi)}</p>
+      </article>
+
+      <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <span class="bn-tag bn-tag--transform">2 • LINH HỒN (${esc(solo.soulDisplay)}) &amp; NHÂN CÁCH (${esc(solo.personalityDisplay)})</span>
+        <h3 class="sdv-subtitle">Nội Tâm Khi Yêu &amp; Sức Hút Ban Đầu</h3>
+        <p class="sdv-body-text"><strong>Trái tim khao khát (Linh Hồn ${esc(solo.soulDisplay)}):</strong> ${esc(solo.soulNeedVi)}</p>
+        <p class="sdv-body-text"><strong>Ấn tượng thu hút (Nhân Cách ${esc(solo.personalityDisplay)}):</strong> ${esc(solo.firstImpressionVi)}</p>
+        <p class="sdv-body-text sdv-muted bn-note-sm"><strong>Hành tinh Chaldean:</strong> ${esc(solo.chaldeanPlanetVi)}</p>
+      </article>
+
+      <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <span class="bn-tag bn-tag--neutral">3 • NHỊP TÌNH CẢM NĂM CÁ NHÂN ${solo.personalYearNum}</span>
+        <h3 class="sdv-subtitle">Gợi Ý Kết Nối &amp; Mẫu Người Đồng Điệu</h3>
+        <p class="sdv-body-text">${esc(solo.personalYearLoveVi)}</p>
+        <p class="sdv-body-text"><strong>Gợi ý cộng hưởng:</strong> ${esc(solo.coreProfile.idealPartnerHintVi)}</p>
+      </article>
+
+      <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <span class="bn-tag bn-tag--fortunate">4 • TÂM LÝ HỌC TÌNH YÊU THỰC CHỨNG</span>
+        <h3 class="sdv-subtitle">${esc(LOVE_SCIENCE_TIPS.attachment.titleVi)}</h3>
+        <p class="sdv-body-text bn-note-sm">${esc(LOVE_SCIENCE_TIPS.attachment.summaryVi)}</p>
+        <p class="sdv-body-text bn-note-sm"><strong>${esc(LOVE_SCIENCE_TIPS.gottman.titleVi)}:</strong> ${esc(LOVE_SCIENCE_TIPS.gottman.summaryVi)}</p>
+        <p class="bn-science-cite">Nguồn: ${esc(LOVE_SCIENCE_TIPS.attachment.citation)}; ${esc(LOVE_SCIENCE_TIPS.gottman.citation)}</p>
+      </article>
+    </div>
+
+    <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack${couple ? '' : ' no-print'}">
+      <div class="bn-metric-card__top" style="flex-wrap: wrap;">
+        <div>
+          <span class="bn-tag bn-tag--transform">SO KHỚP CẶP ĐÔI (TÙY CHỌN • 100% TẠI MÁY BẠN)</span>
+          <h3 class="sdv-subtitle" style="margin-top: 6px;">Đối Chiếu 3 Hệ Với Người Ấy / Crush / Bạn Đời</h3>
+        </div>
+        <button type="button" id="btn-toggle-couple" class="sdv-9slice ${coupleExpanded ? 'sdv-frame-btn' : 'sdv-frame-btn-amber'} sdv-btn no-print">
+          ${coupleExpanded ? 'Thu gọn khung nhập' : partnerReading ? 'Đổi hồ sơ Người Ấy' : 'Nhập hồ sơ Người Ấy để so khớp'}
+        </button>
+      </div>
+      <p class="sdv-body-text sdv-muted no-print">
+        So sánh minh bạch theo 3 trạng thái động lực (<em>Cộng hưởng · Bổ trợ · Thử thách cần đối thoại</em>) — <strong>không phán xét mê tín kiểu phần trăm chia tay</strong>. Dữ liệu Người Ấy chỉ nằm trên máy bạn.
+      </p>
+      ${partnerFormHtml}
+      ${coupleResultHtml}
+    </article>
+  `;
+
+  document.getElementById('btn-toggle-couple')?.addEventListener('click', () => {
+    coupleExpanded = !coupleExpanded;
+    renderLoveTab(r);
+  });
+
+  if (coupleExpanded) {
+    const pHidden = document.getElementById('partner-dob') as HTMLInputElement | null;
+    const pDisplay = document.getElementById('partner-dob-display') as HTMLInputElement | null;
+    const pToggle = document.getElementById('btn-partner-dob-picker') as HTMLButtonElement | null;
+    const pPopover = document.getElementById('partner-dob-popover');
+    if (pHidden && pDisplay && pToggle && pPopover) {
+      partnerDatePicker = initPixelDatePicker(pHidden, pDisplay, pToggle, pPopover, (iso) => {
+        partnerDraft.birthDate = iso;
+      });
+    }
+
+    document.getElementById('partner-family')?.addEventListener('input', (e) => {
+      partnerDraft.familyMiddleName = (e.target as HTMLInputElement).value;
+    });
+    document.getElementById('partner-given')?.addEventListener('input', (e) => {
+      partnerDraft.givenName = (e.target as HTMLInputElement).value;
+    });
+    document.getElementById('partner-nick')?.addEventListener('input', (e) => {
+      partnerDraft.nickname = (e.target as HTMLInputElement).value;
+    });
+
+    el.querySelectorAll<HTMLButtonElement>('[data-pick-partner-slot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slot = loadSaveSlots().find((x) => x.id === btn.dataset.pickPartnerSlot);
+        if (!slot) return;
+        partnerDraft = {
+          familyMiddleName: slot.input.familyMiddleName,
+          givenName: slot.input.givenName,
+          nickname: slot.input.nickname ?? '',
+          birthDate: slot.input.birthDate,
+        };
+        partnerReading = computeFullReading({
+          ...partnerDraft,
+          yRule: r.input.yRule,
+          referenceDate: r.input.referenceDate,
+        });
+        coupleExpanded = false;
+        audioEngine?.playSfx('reveal');
+        renderLoveTab(r);
+        renderPromptsTab(r);
+        showToast(`Đã so khớp với Save Slot "${slot.label}"!`);
+      });
+    });
+
+    document.getElementById('partner-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('partner-form-error');
+      try {
+        const fam = (document.getElementById('partner-family') as HTMLInputElement).value.trim();
+        const giv = (document.getElementById('partner-given') as HTMLInputElement).value.trim();
+        const nick = (document.getElementById('partner-nick') as HTMLInputElement).value.trim();
+        const dob = partnerDatePicker ? partnerDatePicker.getIsoDate() : partnerDraft.birthDate;
+        partnerDraft = { familyMiddleName: fam, givenName: giv, nickname: nick, birthDate: dob };
+        partnerReading = computeFullReading({
+          ...partnerDraft,
+          yRule: r.input.yRule,
+          referenceDate: r.input.referenceDate,
+        });
+        coupleExpanded = false;
+        audioEngine?.playSfx('reveal');
+        renderLoveTab(r);
+        renderPromptsTab(r);
+        showToast(`Đã so khớp 3 hệ với ${partnerReading.input.givenName}!`);
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err instanceof Error ? err.message : 'Vui lòng nhập đầy đủ thông tin Người Ấy.';
+          errEl.hidden = false;
+        }
+      }
+    });
+
+    document.getElementById('btn-clear-partner')?.addEventListener('click', () => {
+      partnerReading = null;
+      partnerDraft = { familyMiddleName: '', givenName: '', nickname: '', birthDate: '1996-05-20' };
+      coupleExpanded = false;
+      renderLoveTab(r);
+      renderPromptsTab(r);
+      showToast('Đã xóa hồ sơ Người Ấy.');
+    });
+  }
+
+  document.getElementById('btn-copy-love-prompt')?.addEventListener('click', () => {
+    const prompts = buildAiPrompts(r, userQuestionDraft, tipiResult, partnerReading);
+    const loveP = prompts.find((p) => p.id === 'love-relationship');
+    if (loveP) copyText(loveP.content, 'Đã copy AI Prompt Tình Yêu Cặp Đôi!');
+  });
+}
+
 function renderScienceTab(r: FullReading) {
   const el = document.getElementById('tab-panel-science');
   if (!el) return;
@@ -911,16 +1242,16 @@ function renderPromptsTab(r: FullReading) {
   const el = document.getElementById('tab-panel-prompts');
   if (!el) return;
 
-  const prompts = buildAiPrompts(r, userQuestionDraft, tipiResult);
+  const prompts = buildAiPrompts(r, userQuestionDraft, tipiResult, partnerReading);
 
   el.innerHTML = `
-    <h2 class="sdv-title">Xưởng 4 AI Prompts Chuyên Sâu (Đã Khóa Số Liệu Chuẩn)</h2>
+    <h2 class="sdv-title">Xưởng 5 AI Prompts Chuyên Sâu (Đã Khóa Số Liệu Chuẩn)</h2>
     <p class="sdv-body-text sdv-muted">
       Mọi chỉ số của 3 hệ đã được điền chính xác kèm lệnh khóa <em>"KHÔNG tự tính lại con số"</em> để ChatGPT / Gemini / Claude không tính nhầm.
     </p>
 
     <div class="sdv-field no-print">
-      <label class="sdv-label" for="ai-question-input">Bạn đang có câu hỏi / băn khoăn cụ thể nào không? (Tự động chèn vào cả 4 Prompt)</label>
+      <label class="sdv-label" for="ai-question-input">Bạn đang có câu hỏi / băn khoăn cụ thể nào không? (Tự động chèn vào cả 5 Prompt)</label>
       <input
         id="ai-question-input"
         type="text"
@@ -957,7 +1288,7 @@ function renderPromptsTab(r: FullReading) {
   const qInput = document.getElementById('ai-question-input') as HTMLInputElement | null;
   qInput?.addEventListener('input', () => {
     userQuestionDraft = qInput.value;
-    const updated = buildAiPrompts(r, userQuestionDraft, tipiResult);
+    const updated = buildAiPrompts(r, userQuestionDraft, tipiResult, partnerReading);
     updated.forEach((p) => {
       const pre = el.querySelector<HTMLElement>(`[data-prompt-body="${p.id}"]`);
       if (pre) pre.textContent = p.content;
@@ -1102,6 +1433,7 @@ function renderAllTabs(r: FullReading) {
   renderChartsTab(r);
   renderCyclesTab(r);
   renderCompareTab(r);
+  renderLoveTab(r);
   renderScienceTab(r);
   renderPromptsTab(r);
   renderExportTab(r);
@@ -1149,6 +1481,7 @@ function renderSaveSlots() {
       if (!btn.dataset.delSlot) return;
       deleteSaveSlot(btn.dataset.delSlot);
       renderSaveSlots();
+      if (currentReading) renderLoveTab(currentReading);
       showToast('Đã xóa Save Slot.');
     });
   });
@@ -1179,6 +1512,13 @@ function runCalculation(): boolean {
       tipiAnswers = Array(10).fill(4);
       tipiResult = null;
       tipiExpanded = false;
+    }
+    if (partnerReading) {
+      partnerReading = computeFullReading({
+        ...partnerDraft,
+        yRule: currentReading.input.yRule,
+        referenceDate: currentReading.input.referenceDate,
+      });
     }
     if (errEl) errEl.hidden = true;
     if (resultsEl) resultsEl.hidden = false;
@@ -1226,6 +1566,31 @@ function boot() {
   initSdvButtons();
   initSdvModals();
   initDonatePopup();
+
+  // Auto-center clicked or keyboard-selected WoodTab so laptop users never need Shift+Scroll
+  const tabList = document.querySelector<HTMLElement>('.bn-app .sdv-tabs__list');
+  if (tabList) {
+    const centerTab = (tab: HTMLElement) => {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      const targetLeft = tab.offsetLeft - (tabList.clientWidth - tab.offsetWidth) / 2;
+      tabList.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    };
+    tabList.addEventListener('click', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
+      if (tab) centerTab(tab);
+    });
+    tabList.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        window.requestAnimationFrame(() => {
+          const active = tabList.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+          if (active) centerTab(active);
+        });
+      }
+    });
+  }
 
   const dobHidden = document.getElementById('inp-dob') as HTMLInputElement | null;
   const dobDisplay = document.getElementById('inp-dob-display') as HTMLInputElement | null;
@@ -1281,6 +1646,7 @@ function boot() {
       const label = input.nickname ? `${input.nickname} (${input.givenName})` : `${input.familyMiddleName} ${input.givenName}`;
       const res = upsertSaveSlot(label, activeSystem, input);
       renderSaveSlots();
+      if (currentReading) renderLoveTab(currentReading);
       showToast(res.error ?? `Đã lưu Save Slot "${label}"!`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Vui lòng kiểm tra lại thông tin trước khi lưu.');

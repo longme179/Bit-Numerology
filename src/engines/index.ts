@@ -13,6 +13,7 @@ export * from './modern';
 export * from './chaldean';
 export * from './compare';
 export * from './science-lens';
+export * from './love';
 
 export function computeFullReading(raw: BirthInput): FullReading {
   const familyMiddleName = raw.familyMiddleName.trim();

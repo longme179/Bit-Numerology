@@ -202,7 +202,9 @@ export function calculatePhillips(input: BirthInput, refIso: string): PhillipsRe
   const p3 = reduceKeep10_11(p1 + p2);
   const p4 = reduceKeep10_11(bMonth + bYear);
 
-  const age1 = 36 - base; // 10->35, 11->34, 22/4->32
+  // David A. Phillips rule: Peak 1 age = 36 - Ruling Number (2..11 subtract directly; 22/4 subtracts 4)
+  const phillipsAgeSub = cur === 22 ? 4 : cur;
+  const age1 = 36 - phillipsAgeSub; // 10->26, 11->25, 22/4->32
   const age2 = age1 + 9;
   const age3 = age2 + 9;
   const age4 = age3 + 9;

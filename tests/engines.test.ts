@@ -4,16 +4,19 @@ import { describe, expect, it } from 'vitest';
 import {
   analyzeNameSoundSymbolism,
   analyzeWords,
+  buildSoloLoveProfile,
   calculateChaldean,
   calculateModern,
   calculatePhillips,
   classifyY,
+  computeCoupleCompatibility,
   computeDevelopmentalStage,
   computeExactAge,
   computeFullReading,
   computePersonalCycles,
   computeRelativeAgeEffect,
   computeSeasonChronotype,
+  evaluateChaldeanPlanetPair,
   normalizeVietnamese,
   parseIsoDate,
   reduceMaster,
@@ -130,6 +133,15 @@ describe('2. Modern Pythagorean Engine (Decoz / Goodwin)', () => {
     expect(cycles.personalDay.value).toBe(8);
   });
 
+  it('formats Modern Birthday Numbers cleanly without 11/11 or 22/22 duplication', () => {
+    const d11 = calculateModern({ familyMiddleName: 'Lê', givenName: 'An', birthDate: '1998-05-11' }, '2026-05-15');
+    const d22 = calculateModern({ familyMiddleName: 'Lê', givenName: 'An', birthDate: '1998-05-22' }, '2026-05-15');
+    const d29 = calculateModern({ familyMiddleName: 'Lê', givenName: 'An', birthDate: '1998-05-29' }, '2026-05-15');
+    expect(d11.birthday.display).toBe('11/2');
+    expect(d22.birthday.display).toBe('22/4');
+    expect(d29.birthday.display).toBe('29/11');
+  });
+
   it('computes Subconscious Self + Karmic Lessons summing to 9', () => {
     const res = calculateModern(
       { familyMiddleName: 'Lê Đỗ Quỳnh', givenName: 'Hương', birthDate: '1988-03-19' },
@@ -140,17 +152,28 @@ describe('2. Modern Pythagorean Engine (Decoz / Goodwin)', () => {
 });
 
 describe('3. David A. Phillips Engine', () => {
-  it('keeps Ruling Number 10 on 1995-08-14 and sets Peak 1 age = 35 (36 - 1)', () => {
+  it('keeps Ruling Number 10 on 1995-08-14 and sets Peak 1 age = 26 (36 - 10) per David Phillips', () => {
     const res = calculatePhillips(
       { familyMiddleName: 'Nguyễn Thị', givenName: 'Thúy', birthDate: '1995-08-14' },
       '2026-05-15'
     );
     expect(res.rulingNumber.value).toBe(10);
     expect(res.rulingNumber.display).toBe('10');
-    expect(res.pyramids[0].peakAge).toBe(35);
-    expect(res.pyramids[1].peakAge).toBe(44);
-    expect(res.pyramids[2].peakAge).toBe(53);
-    expect(res.pyramids[3].peakAge).toBe(62);
+    expect(res.pyramids[0].peakAge).toBe(26);
+    expect(res.pyramids[1].peakAge).toBe(35);
+    expect(res.pyramids[2].peakAge).toBe(44);
+    expect(res.pyramids[3].peakAge).toBe(53);
+  });
+
+  it('sets Peak 1 age = 25 (36 - 11) for Ruling Number 11 in David Phillips', () => {
+    // 2000-09-00 invalid -> 2001-08-00 invalid -> 2000-08-01 -> 2+8+1 = 11
+    const res = calculatePhillips(
+      { familyMiddleName: 'Trần', givenName: 'Bình', birthDate: '2000-08-01' },
+      '2026-05-15'
+    );
+    expect(res.rulingNumber.value).toBe(11);
+    expect(res.pyramids[0].peakAge).toBe(25);
+    expect(res.pyramids[1].peakAge).toBe(34);
   });
 
   it('keeps Ruling Number 22/4 (e.g. 2009-09-02: sum=22) and sets Peak 1 age = 32 (36 - 4)', () => {
@@ -380,5 +403,61 @@ describe('6. Science Lens & TIPI Big Five Scoring', () => {
     const withTipi = buildAiPrompts(reading, '', tipi)[0].content;
     expect(withTipi).toContain('O=6/7');
     expect(withTipi).toContain('C=6.5/7');
+  });
+});
+
+describe('7. Love & Couple Compatibility Engine', () => {
+  it('builds Solo Love Profile cleanly across all 3 systems', () => {
+    const reading = computeFullReading({
+      familyMiddleName: 'Nguyễn Thị',
+      givenName: 'Thúy',
+      nickname: 'Mây',
+      birthDate: '1995-08-14',
+      referenceDate: '2026-08-14',
+    });
+    const solo = buildSoloLoveProfile(reading, 'phillips');
+    expect(solo.coreDisplay).toBe('10');
+    expect(solo.coreProfile.styleTitleVi.length).toBeGreaterThan(5);
+    expect(solo.personalYearLoveVi.length).toBeGreaterThan(10);
+  });
+
+  it('evaluates Chaldean planetary compatibility accurately (Sun-Saturn clash, Sun-Mars harmony, Jupiter-Venus clash)', () => {
+    expect(evaluateChaldeanPlanetPair(1, 8).dynamics).toBe('challenge');
+    expect(evaluateChaldeanPlanetPair(1, 9).dynamics).toBe('harmony');
+    expect(evaluateChaldeanPlanetPair(3, 6).dynamics).toBe('challenge');
+    expect(evaluateChaldeanPlanetPair(5, 1).dynamics).toBe('harmony');
+  });
+
+  it('computes 3-system Couple Compatibility including Phillips 3x3 birth chart complementarity and Prompt #5', () => {
+    const personA = computeFullReading({
+      familyMiddleName: 'Nguyễn Thị',
+      givenName: 'Thúy',
+      nickname: 'Mây',
+      birthDate: '1995-08-14',
+      referenceDate: '2026-08-14',
+    });
+    const personB = computeFullReading({
+      familyMiddleName: 'Trần Minh',
+      givenName: 'Khang',
+      birthDate: '1996-03-27',
+      referenceDate: '2026-08-14',
+    });
+
+    const compat = computeCoupleCompatibility(personA, personB);
+    expect(compat.modern.axes).toHaveLength(3);
+    // Person B has digits 3, 6, 2, 7 which Person A (1995-08-14: 1,4,5,8,9) is missing!
+    expect(compat.phillips.bFillsForA).toEqual([2, 3, 6, 7]);
+    expect(compat.phillips.aFillsForB).toEqual([4, 5, 8]);
+    expect(compat.phillips.sharedDigits).toEqual([1, 9]);
+
+    const promptsSolo = buildAiPrompts(personA, '', null, null);
+    expect(promptsSolo).toHaveLength(5);
+    expect(promptsSolo[4].id).toBe('love-relationship');
+    expect(promptsSolo[4].title).toContain('Tình Yêu');
+
+    const promptsCouple = buildAiPrompts(personA, '', null, personB);
+    expect(promptsCouple[4].content).toContain('HỒ SƠ NGƯỜI ẤY');
+    expect(promptsCouple[4].content).toContain('Trần Minh Khang');
+    expect(promptsCouple[4].content).toContain('KHÔNG phán chia tay');
   });
 });

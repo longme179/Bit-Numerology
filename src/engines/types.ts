@@ -248,6 +248,71 @@ export interface ScienceLensResult {
   lifeStage: DevelopmentalStageInfo;
 }
 
+export type CompatibilityDynamics = 'harmony' | 'complement' | 'challenge';
+
+export interface SoloLoveProfile {
+  coreDisplay: string;
+  coreProfile: {
+    key: string;
+    styleTitleVi: string;
+    emotionalNeedVi: string;
+    strengthsVi: string;
+    blindSpotVi: string;
+    idealPartnerHintVi: string;
+  };
+  soulDisplay: string;
+  soulNeedVi: string;
+  personalityDisplay: string;
+  firstImpressionVi: string;
+  chaldeanPlanetVi: string;
+  personalYearNum: number;
+  personalYearLoveVi: string;
+}
+
+export interface CoupleAxisComparison {
+  axisVi: string;
+  valueA: string;
+  valueB: string;
+  dynamics: CompatibilityDynamics;
+  dynamicsLabelVi: string;
+  explanationVi: string;
+}
+
+export interface CoupleCompatibilityResult {
+  personALabel: string;
+  personBLabel: string;
+  phillips: {
+    rulingA: string;
+    rulingB: string;
+    dynamics: CompatibilityDynamics;
+    dynamicsLabelVi: string;
+    summaryVi: string;
+    sharedDigits: number[];
+    aFillsForB: number[];
+    bFillsForA: number[];
+    arrowsAFilledByB: string[];
+    arrowsBFilledByA: string[];
+  };
+  modern: {
+    axes: CoupleAxisComparison[];
+    coupleBridge: number;
+    bridgeNoteVi: string;
+  };
+  chaldean: {
+    destinyA: string;
+    destinyB: string;
+    destinyEval: { dynamics: CompatibilityDynamics; labelVi: string; detailVi: string };
+    psychicA: string;
+    psychicB: string;
+    psychicEval: { dynamics: CompatibilityDynamics; labelVi: string; detailVi: string };
+  };
+  science: {
+    ageStageNoteVi: string;
+    chronotypeNoteVi: string;
+    groundingNoteVi: string;
+  };
+}
+
 export interface FullReading {
   input: Required<Pick<BirthInput, 'familyMiddleName' | 'givenName' | 'birthDate' | 'yRule' | 'referenceDate'>> & {
     nickname: string;

@@ -1,8 +1,8 @@
-import type { FullReading, TipiBigFiveResult } from '../engines';
+import { computeCoupleCompatibility, type FullReading, type TipiBigFiveResult } from '../engines';
 import { getChaldeanCompound } from './chaldean-compounds';
 
 export interface AiPromptTemplate {
-  id: 'cross-synthesis' | 'career-finance' | 'healing-growth' | 'plan-12m';
+  id: 'cross-synthesis' | 'career-finance' | 'healing-growth' | 'plan-12m' | 'love-relationship';
   title: string;
   subtitle: string;
   content: string;
@@ -62,13 +62,44 @@ const GUARDRAIL =
 export function buildAiPrompts(
   reading: FullReading,
   userQuestion = '',
-  tipi: TipiBigFiveResult | null = null
+  tipi: TipiBigFiveResult | null = null,
+  partnerReading: FullReading | null = null
 ): AiPromptTemplate[] {
   const dataBlock = buildVerifiedDataBlock(reading, tipi);
   const q = userQuestion.trim();
   const questionBlock = q
     ? `\n\nCÂU HỎI / BĂN KHOĂN CỤ THỂ CỦA TÔI CẦN BẠN TRẢ LỜI TRỌNG TÂM:\n"${q}"\nHãy dành riêng một mục trả lời trực diện câu hỏi này dựa trên sự giao thoa của các chỉ số trên.`
     : '';
+
+  const coupleBlock = partnerReading
+    ? (() => {
+        const c = computeCoupleCompatibility(reading, partnerReading);
+        return [
+          ``,
+          `=== HỒ SƠ NGƯỜI ẤY & ĐỐI CHIẾU CẶP ĐÔI (ĐÃ TÍNH CHUẨN) ===`,
+          `- Người ấy: ${partnerReading.input.fullBirthName} (${partnerReading.input.birthDate}, ${partnerReading.science.lifeStage.age} tuổi)`,
+          `- [Hệ 1 Phillips] Chủ Đạo: ${c.phillips.rulingA} vs ${c.phillips.rulingB} (${c.phillips.dynamicsLabelVi}) | ${c.personALabel} bù số cho ${c.personBLabel}: ${c.phillips.aFillsForB.join(', ') || 'Không'} | ${c.personBLabel} bù số cho ${c.personALabel}: ${c.phillips.bFillsForA.join(', ') || 'Không'}`,
+          `- [Hệ 2 Pythagoras] ${c.modern.axes.map((ax) => `${ax.axisVi.split('(')[0].trim()}: ${ax.valueA} vs ${ax.valueB} (${ax.dynamicsLabelVi})`).join(' | ')} | Cầu Nối Cặp Đôi: ${c.modern.coupleBridge}`,
+          `- [Hệ 3 Chaldean] Định Mệnh: ${c.chaldean.destinyA} vs ${c.chaldean.destinyB} (${c.chaldean.destinyEval.labelVi}) | Ngày Sinh: ${c.chaldean.psychicA} vs ${c.chaldean.psychicB} (${c.chaldean.psychicEval.labelVi})`,
+          `- [Khoa học cặp đôi] ${c.science.ageStageNoteVi}`,
+          `=== HẾT BẢNG CẶP ĐÔI ===`,
+        ].join('\n');
+      })()
+    : '';
+
+  const lovePrompt: AiPromptTemplate = partnerReading
+    ? {
+        id: 'love-relationship',
+        title: '5. Tình Yêu & Tương Hợp Cặp Đôi',
+        subtitle: `Phân tích sâu động lực quan hệ 3 hệ + giao tiếp thực tế giữa ${reading.input.givenName} & ${partnerReading.input.givenName}`,
+        content: `Bạn là chuyên gia tham vấn quan hệ cặp đôi kết hợp Thần số học 3 hệ và tâm lý học gắn bó (Hazan & Shaver; John Gottman).\n${GUARDRAIL} Tuyệt đối KHÔNG phán chia tay hay hù dọa "xung khắc tuyệt đối".\n\n${dataBlock}${coupleBlock}${questionBlock}\n\nHãy phân tích sâu sắc và thực tế theo 4 mục:\n1. Điểm cộng hưởng đẹp nhất và cách hai người bổ khuyết cho nhau qua Biểu đồ 3×3 Phillips & Linh Hồn / Đường Đời.\n2. Hai điểm khác biệt lớn nhất dễ gây hiểu lầm khi căng thẳng (dựa trên cả 3 hệ + giai đoạn tuổi thực).\n3. Bộ 3 quy ước giao tiếp lành mạnh (áp dụng nguyên tắc tránh 4 Kỵ Sĩ của Gottman) riêng cho cặp đôi này.\n4. Gợi ý 1 hoạt động hẹn hò / đối thoại sâu phù hợp nhất trong tháng này.`,
+      }
+    : {
+        id: 'love-relationship',
+        title: '5. Tình Yêu & Gắn Kết Lành Mạnh',
+        subtitle: 'Phong cách yêu, nhu cầu cảm xúc sâu (Linh Hồn), điểm mù cần tránh & mẫu người đồng điệu',
+        content: `Bạn là chuyên gia tâm lý quan hệ kết hợp Thần số học 3 hệ và Thuyết Gắn Bó (Hazan & Shaver, 1987) cùng mô hình Gottman.\n${GUARDRAIL}\n\n${dataBlock}${questionBlock}\n\nDựa vào Con Số Chủ Đạo/Đường Đời, Chỉ số Linh Hồn, Nhân Cách, Hành tinh Chaldean và Năm Cá Nhân hiện tại, hãy phân tích:\n1. Cách tôi thể hiện tình yêu và nhu cầu cảm xúc sâu nhất tôi cần ở người bạn đời.\n2. Điểm mù / mô thức lặp lại dễ khiến tôi tổn thương hoặc hiểu nhầm trong tình cảm.\n3. Những phẩm chất ở người đồng hành giúp tạo ra sự cân bằng lành mạnh (tránh nói mê tín kiểu "hợp tuổi tuyệt đối").\n4. Gợi ý 3 câu hỏi tự soi và 2 thói quen giao tiếp giúp xây dựng tình yêu an toàn trong năm nay.`,
+      };
 
   return [
     {
@@ -95,5 +126,6 @@ export function buildAiPrompts(
       subtitle: 'Lộ trình hành động theo Năm Cá Nhân, Đỉnh Cao & Chu kỳ 9 năm',
       content: `Bạn là nhà hoạch định chiến lược cá nhân dựa trên nhịp điệu chu kỳ Thần số học.\n${GUARDRAIL}\n\n${dataBlock}${questionBlock}\n\nDựa vào Năm Cá Nhân hiện tại (${reading.modern.cycles.personalYear.display}), Tháng Cá Nhân (${reading.modern.cycles.personalMonth.display}), Chu kỳ Đỉnh cao và Sóng 9 năm, hãy lập:\n1. Chủ đề chiến lược của năm nay: Nên ĐẨY MẠNH việc gì và nên HẠN CHẾ việc gì?\n2. Lộ trình chia 4 Quý (Q1–Q4) với các cột mốc cụ thể cho Sự nghiệp, Học tập, Quan hệ và Sức khỏe.\n3. Gợi ý chuẩn bị sớm cho Năm Cá Nhân kế tiếp.`,
     },
+    lovePrompt,
   ];
 }

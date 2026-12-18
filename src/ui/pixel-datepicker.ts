@@ -34,6 +34,7 @@ function parseDisplayToIso(display: string): string | null {
 export interface PixelDatePickerHandle {
   setIsoDate: (iso: string) => void;
   getIsoDate: () => string;
+  destroy: () => void;
 }
 
 export function initPixelDatePicker(
@@ -192,17 +193,18 @@ export function initPixelDatePicker(
   });
 
   // Close when clicking outside or pressing Escape
-  document.addEventListener('click', (e) => {
+  const onDocClick = (e: MouseEvent) => {
     if (popoverEl.hidden) return;
     const target = e.target as Node;
     if (!popoverEl.contains(target) && target !== toggleBtn && !toggleBtn.contains(target) && target !== displayInput) {
       popoverEl.hidden = true;
     }
-  });
-
-  document.addEventListener('keydown', (e) => {
+  };
+  const onDocKeydown = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && !popoverEl.hidden) popoverEl.hidden = true;
-  });
+  };
+  document.addEventListener('click', onDocClick);
+  document.addEventListener('keydown', onDocKeydown);
 
   syncInputs(selectedIso, false);
 
@@ -217,6 +219,10 @@ export function initPixelDatePicker(
         return parsed;
       }
       throw new Error(`Ngày sinh "${displayInput.value}" không hợp lệ (cần đúng dạng DD/MM/YYYY, ví dụ 14/08/1995).`);
+    },
+    destroy: () => {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onDocKeydown);
     },
   };
 }
