@@ -233,8 +233,27 @@
       </footer>
     </main>
 
-    <!-- Floating Corner Stack: GitHub Source Code + Donate -->
+    <!-- Floating Corner Stack: 1:1 Audio Toggle + GitHub Source Code + Donate -->
     <div class="bn-floating-stack no-print">
+      <button
+        id="btn-audio-toggle"
+        type="button"
+        class="sdv-9slice sdv-frame-btn sdv-btn bn-audio-btn"
+        data-sdv-sound="none"
+        aria-pressed="false"
+        aria-label="Bật hoặc tắt nhạc nền và âm thanh hiệu ứng"
+        title="Bật nhạc nền & hiệu ứng âm thanh (SFX)"
+      >
+        <img
+          id="icon-audio-state"
+          src="./icon-sound-off.png"
+          alt=""
+          class="bn-audio-btn__icon sdv-pixelated"
+          width="26"
+          height="26"
+          aria-hidden="true"
+        />
+      </button>
       <a
         id="github-repo-link"
         href="https://github.com/longme179/Bit-Numerology"

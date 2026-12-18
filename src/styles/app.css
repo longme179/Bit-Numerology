@@ -581,7 +581,7 @@ body {
   outline-offset: 1px;
 }
 
-/* Floating Corner Action Stack (GitHub Source Code above Donate) */
+/* Floating Corner Action Stack (1:1 Audio Toggle above GitHub & Donate) */
 .bn-floating-stack {
   position: fixed;
   right: 16px;
@@ -589,11 +589,29 @@ body {
   z-index: var(--sdv-z-hud);
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: flex-end;
   gap: 8px;
 }
 
+.bn-audio-btn {
+  width: 52px;
+  height: 52px;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bn-audio-btn__icon {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+
 .bn-floating-btn {
+  width: 100%;
   text-decoration: none;
   font-family: var(--sdv-font-display);
   font-weight: 800;

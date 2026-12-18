@@ -7,7 +7,12 @@
 
 const activeTimers = new WeakMap<HTMLElement, number>();
 
-export function runTypewriter(el: HTMLElement | null, fullText: string, speedMs = 15): void {
+export function runTypewriter(
+  el: HTMLElement | null,
+  fullText: string,
+  speedMs = 15,
+  onTick?: () => void
+): void {
   if (!el) return;
 
   const prev = activeTimers.get(el);
@@ -66,6 +71,7 @@ export function runTypewriter(el: HTMLElement | null, fullText: string, speedMs 
     const step = chars.length > 140 ? 2 : 1;
     idx = Math.min(chars.length, idx + step);
     textNode.nodeValue = chars.slice(0, idx).join('');
+    if (onTick) onTick();
     if (idx >= chars.length) {
       finish();
     }

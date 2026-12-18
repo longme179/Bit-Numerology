@@ -10,6 +10,7 @@ import {
   initSdvButtons,
   initSdvModals,
   initSdvTabs,
+  setSdvSoundHandler,
 } from './vendor/stardew-ui/src/components/stardew-ui.js';
 
 import {
@@ -40,6 +41,7 @@ import {
   type YRuleMode,
 } from './engines';
 import { initAmbientCanvas, type AmbientCanvasController } from './ui/ambient-canvas';
+import { createCozyAudioEngine, type CozyAudioController } from './ui/audio-engine';
 import { initPixelDatePicker, type PixelDatePickerHandle } from './ui/pixel-datepicker';
 import { renderPngStatCard } from './ui/png-card';
 import { initPointerParticles, type PointerParticlesController } from './ui/pointer-particles';
@@ -68,6 +70,7 @@ let pngHideRealName = true;
 let datePicker: PixelDatePickerHandle | null = null;
 let ambientCanvas: AmbientCanvasController | null = null;
 let pointerParticles: PointerParticlesController | null = null;
+let audioEngine: CozyAudioController | null = null;
 
 function esc(str: string): string {
   return str
@@ -108,6 +111,7 @@ function setTheme(theme: ThemeMode) {
   document.documentElement.setAttribute('data-theme', theme);
   ambientCanvas?.setTheme(theme);
   pointerParticles?.setTheme(theme);
+  audioEngine?.setTheme(theme);
   document.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((btn) => {
     const active = btn.dataset.setTheme === theme;
     btn.classList.toggle('sdv-frame-btn-amber', active);
@@ -193,6 +197,7 @@ function openTraceModal(id: string) {
 
   bodyEl.innerHTML = `${wordsHtml}${stepsHtml}${noteHtml}`;
   modal.hidden = false;
+  audioEngine?.playSfx('open');
 }
 
 function metricCard(id: string, label: string, metric: NumberMetric, desc: string): string {
@@ -259,7 +264,9 @@ function renderOverviewTab(r: FullReading) {
         </div>
       </div>
     `;
-    runTypewriter(el.querySelector<HTMLElement>('[data-tw-summary]'), arch.summary);
+    runTypewriter(el.querySelector<HTMLElement>('[data-tw-summary]'), arch.summary, 22, () => {
+      audioEngine?.playSfx('type');
+    });
     return;
   }
 
@@ -298,7 +305,9 @@ function renderOverviewTab(r: FullReading) {
         ${metricCard('mod-rt', 'Tư Duy Lý Trí (Tên Chính)', modern.rationalThought, `Cách phân tích & ra quyết định từ Tên chính "${r.input.givenName}".`)}
       </div>
     `;
-    runTypewriter(el.querySelector<HTMLElement>('[data-tw-summary]'), arch.summary);
+    runTypewriter(el.querySelector<HTMLElement>('[data-tw-summary]'), arch.summary, 22, () => {
+      audioEngine?.playSfx('type');
+    });
     return;
   }
 
@@ -358,7 +367,9 @@ function renderOverviewTab(r: FullReading) {
       )}
     </div>
   `;
-  runTypewriter(el.querySelector<HTMLElement>('[data-tw-summary]'), destArch.summary);
+  runTypewriter(el.querySelector<HTMLElement>('[data-tw-summary]'), destArch.summary, 22, () => {
+    audioEngine?.playSfx('type');
+  });
 }
 
 function renderChartsTab(r: FullReading) {
@@ -995,6 +1006,7 @@ function boot() {
   document.getElementById('reading-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     runCalculation();
+    audioEngine?.playSfx('reveal');
     document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
@@ -1038,6 +1050,24 @@ function boot() {
 
   renderSaveSlots();
   const initialTheme = SYSTEM_DEFAULT_THEME[activeSystem];
+  audioEngine = createCozyAudioEngine(initialTheme);
+  setSdvSoundHandler((ev: string) => audioEngine?.playSfx(ev));
+
+  const audioToggleBtn = document.getElementById('btn-audio-toggle') as HTMLButtonElement | null;
+  const audioIconEl = document.getElementById('icon-audio-state') as HTMLImageElement | null;
+  audioToggleBtn?.addEventListener('click', () => {
+    if (!audioEngine) return;
+    const on = audioEngine.toggle();
+    audioToggleBtn.setAttribute('aria-pressed', String(on));
+    audioToggleBtn.classList.toggle('sdv-frame-btn-amber', on);
+    audioToggleBtn.classList.toggle('sdv-frame-btn', !on);
+    audioToggleBtn.title = on
+      ? 'Tắt nhạc nền & hiệu ứng âm thanh (SFX)'
+      : 'Bật nhạc nền & hiệu ứng âm thanh (SFX)';
+    if (audioIconEl) audioIconEl.src = on ? './icon-sound-on.png' : './icon-sound-off.png';
+    showToast(on ? 'Đã bật nhạc nền & âm thanh hiệu ứng' : 'Đã tắt âm thanh');
+  });
+
   const ambientEl = document.getElementById('bn-ambient-canvas') as HTMLCanvasElement | null;
   if (ambientEl) ambientCanvas = initAmbientCanvas(ambientEl, initialTheme);
   const pointerEl = document.getElementById('bn-pointer-canvas') as HTMLCanvasElement | null;

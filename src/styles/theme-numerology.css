@@ -29,9 +29,11 @@
   --bn-header-tint: #FFF0BA;
 }
 
-/* Force 100% crisp pixel typography everywhere per user preference */
+/* Force 100% crisp pixel typography & redesigned crisp 32x32 cursors */
 .sdv-root {
   --sdv-scale: 3;
+  --sdv-cursor-default: url('/cursor-default.png') 2 2, default;
+  --sdv-cursor-pointer: url('/cursor-pointer.png') 10 2, pointer;
   background-color: var(--bn-bg);
   min-height: 100vh;
 }
