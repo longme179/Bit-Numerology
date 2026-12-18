@@ -12,6 +12,7 @@
   </head>
   <body class="sdv-root">
     <div class="bn-scenic-bg" aria-hidden="true"></div>
+    <canvas id="bn-ambient-canvas" class="bn-ambient-canvas no-print" aria-hidden="true"></canvas>
     <main class="bn-app">
       <!-- Top Bar -->
       <header class="bn-topbar">
@@ -320,6 +321,9 @@
 
     <!-- Toast Feedback -->
     <div id="bn-toast" class="bn-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Interactive Pixel Pointer Particles Overlay -->
+    <canvas id="bn-pointer-canvas" class="bn-pointer-canvas no-print" aria-hidden="true"></canvas>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -258,7 +258,10 @@ export function renderGrid3x3Svg(grid: Grid3x3Data, caption = 'Biểu đồ 3×3
     ...grid.strengthArrows.map((a) => {
       const [x1, y1] = coordOf(a.digits[0]);
       const [x2, y2] = coordOf(a.digits[2]);
-      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#48B221" stroke-width="5" stroke-opacity="0.55" stroke-linecap="square"/>`;
+      return `
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#48B221" stroke-width="5" stroke-opacity="0.55" stroke-linecap="square"/>
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="bn-flow-line bn-flow-strength"/>
+      `;
     }),
     ...grid.weaknessArrows.map((a) => {
       const [x1, y1] = coordOf(a.digits[0]);
@@ -326,7 +329,10 @@ export function renderLoShuSvg(loShu: ChaldeanResult['loShu']): string {
       const [x1, y1] = coordOf(p.digits[0]);
       const [x2, y2] = coordOf(p.digits[2]);
       const color = p.id === '4-5-6' ? '#F7BA00' : p.id === '2-5-8' ? '#63A8FF' : '#48B221';
-      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="5" stroke-opacity="0.6" stroke-linecap="square"/>`;
+      return `
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="5" stroke-opacity="0.58" stroke-linecap="square"/>
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="bn-flow-line bn-flow-yog"/>
+      `;
     })
     .join('');
 
@@ -370,6 +376,8 @@ export function renderPyramidSvg(peaks: PeakCycle[], label = 'Kim Tự Tháp 4 �
       <rect x="2" y="2" width="${w - 4}" height="${h - 4}" fill="#FFE4B3" stroke="#44121C" stroke-width="4"/>
       <!-- Pyramid structure lines (centered at x=270, kept well clear of side labels) -->
       <polyline points="122,230 270,38 418,230" fill="none" stroke="#853605" stroke-width="3"/>
+      <line x1="122" y1="230" x2="270" y2="38" class="bn-flow-line bn-flow-pyramid"/>
+      <line x1="418" y1="230" x2="270" y2="38" class="bn-flow-line bn-flow-pyramid"/>
       <polyline points="172,230 270,106 368,230" fill="none" stroke="#B14E05" stroke-width="3"/>
       <polyline points="122,230 196,166 270,230 344,166 418,230" fill="none" stroke="#DC7B05" stroke-width="3"/>
       <line x1="100" y1="230" x2="440" y2="230" stroke="#44121C" stroke-width="3"/>
@@ -425,7 +433,7 @@ export function renderWave9Svg(wave: Array<{ year: number; personalYear: number;
       const stroke = p.isCurrent ? '#44121C' : '#853605';
       return `
         <line x1="${p.x}" y1="${p.y}" x2="${p.x}" y2="${baseY}" stroke="#E4AE6E" stroke-width="2" stroke-dasharray="3 3"/>
-        <rect x="${p.x - 14}" y="${p.y - 14}" width="28" height="28" fill="${boxFill}" stroke="${stroke}" stroke-width="${p.isCurrent ? 3 : 2}"/>
+        <rect x="${p.x - 14}" y="${p.y - 14}" width="28" height="28" fill="${boxFill}" stroke="${stroke}" stroke-width="${p.isCurrent ? 3 : 2}" ${p.isCurrent ? 'class="bn-node-current"' : ''}/>
         <text x="${p.x}" y="${p.y + 7}" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="20" fill="#44121C">${p.personalYear}</text>
         ${p.isCurrent ? `<rect x="${p.x - 22}" y="${baseY + 8}" width="44" height="24" fill="#FA9305" stroke="#44121C" stroke-width="2"/>` : ''}
         <text x="${p.x}" y="${baseY + 26}" text-anchor="middle" font-family="VT323, monospace" font-size="20" fill="${p.isCurrent ? '#44121C' : '#5B2B2A'}">${p.year}</text>
@@ -437,7 +445,8 @@ export function renderWave9Svg(wave: Array<{ year: number; personalYear: number;
     <svg viewBox="0 0 ${w} ${h}" class="chart-svg chart-svg--wide" shape-rendering="crispEdges" role="img" aria-label="Biểu đồ sóng 9 năm cá nhân">
       <rect x="2" y="2" width="${w - 4}" height="${h - 4}" fill="#FFE4B3" stroke="#44121C" stroke-width="4"/>
       <line x1="16" y1="${baseY}" x2="${w - 16}" y2="${baseY}" stroke="#853605" stroke-width="2"/>
-      <polyline points="${poly}" fill="none" stroke="#B14E05" stroke-width="3"/>
+      <polyline points="${poly}" fill="none" stroke="#B14E05" stroke-width="4"/>
+      <polyline points="${poly}" class="bn-flow-line bn-flow-wave"/>
       ${nodes}
     </svg>
   `;

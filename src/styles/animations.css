@@ -1,0 +1,162 @@
+/* ==========================================================================
+   Bit-Numerology — Crisp Pixel-Art Animations (4 Layers)
+   Uses stepped pixel keyframes; zero blur; respects prefers-reduced-motion.
+   ========================================================================== */
+
+/* Layer 1: Fixed 480x270 Ambient Scenic Canvas (sits behind UI panels) */
+.bn-ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  z-index: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Layer 4: Full-Viewport Interactive Pointer Particles Overlay */
+.bn-pointer-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 80;
+  pointer-events: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Layer 2: Flowing Pixel Lines on Numerology SVG Charts */
+@keyframes bn-flow-forward {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bn-node-pulse {
+  0%, 100% {
+    stroke: #44121C;
+    fill: #FA9305;
+  }
+  50% {
+    stroke: #FFF0BA;
+    fill: #F7BA00;
+  }
+}
+
+.bn-flow-line {
+  fill: none;
+  stroke-linecap: square;
+  stroke-dasharray: 6 10;
+  animation: bn-flow-forward 1.6s steps(12, end) infinite;
+}
+
+.bn-flow-strength {
+  stroke: #97E44B;
+  stroke-width: 3;
+  stroke-opacity: 0.9;
+}
+
+.bn-flow-yog {
+  stroke: #FFF0BA;
+  stroke-width: 3;
+  stroke-opacity: 0.9;
+}
+
+.bn-flow-wave {
+  stroke: #FFF0BA;
+  stroke-width: 2;
+  stroke-dasharray: 5 11;
+  animation-duration: 1.9s;
+}
+
+.bn-flow-pyramid {
+  stroke: #F7BA00;
+  stroke-width: 2;
+  stroke-dasharray: 4 12;
+  animation-duration: 2.2s;
+}
+
+.bn-node-current {
+  animation: bn-node-pulse 1.4s steps(2, end) infinite;
+}
+
+/* Layer 3: RPG Typewriter Caret & Micro-Idle Pixel Float */
+@keyframes bn-pixel-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes bn-caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes bn-step-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bn-hero__crest svg {
+  animation: bn-pixel-bob 2.6s steps(2, end) infinite;
+}
+
+.bn-brand__logo:hover {
+  animation: bn-pixel-bob 0.7s steps(2, end) infinite;
+}
+
+.bn-caret {
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--sdv-wood-mid);
+  animation: bn-caret-blink 0.65s steps(2, end) infinite;
+}
+
+.bn-typewriter {
+  cursor: var(--sdv-cursor-pointer);
+}
+
+.sdv-tabpanel:not([hidden]) {
+  animation: bn-step-pop 90ms steps(2, end);
+}
+
+.sdv-modal-backdrop:not([hidden]) .sdv-modal {
+  animation: bn-step-pop 90ms steps(2, end);
+}
+
+/* Accessibility: honor OS Reduced Motion automatically */
+@media (prefers-reduced-motion: reduce) {
+  .bn-ambient-canvas,
+  .bn-pointer-canvas {
+    display: none !important;
+  }
+  .bn-flow-line,
+  .bn-node-current,
+  .bn-hero__crest svg,
+  .bn-brand__logo:hover,
+  .bn-caret,
+  .sdv-tabpanel:not([hidden]),
+  .sdv-modal-backdrop:not([hidden]) .sdv-modal {
+    animation: none !important;
+  }
+}

@@ -3,6 +3,7 @@ import './vendor/stardew-ui/src/styles/nine-slice.css';
 import './vendor/stardew-ui/src/styles/components.css';
 import './styles/theme-numerology.css';
 import './styles/app.css';
+import './styles/animations.css';
 import './styles/print.css';
 
 import {
@@ -38,9 +39,12 @@ import {
   type ThemeMode,
   type YRuleMode,
 } from './engines';
+import { initAmbientCanvas, type AmbientCanvasController } from './ui/ambient-canvas';
 import { initPixelDatePicker, type PixelDatePickerHandle } from './ui/pixel-datepicker';
 import { renderPngStatCard } from './ui/png-card';
+import { initPointerParticles, type PointerParticlesController } from './ui/pointer-particles';
 import { deleteSaveSlot, loadSaveSlots, upsertSaveSlot } from './ui/save-slots';
+import { runTypewriter } from './ui/typewriter';
 import { buildShareUrl, parseShareUrl } from './ui/url-share';
 
 const SYSTEM_DEFAULT_THEME: Record<NumerologySystem, ThemeMode> = {
@@ -62,6 +66,8 @@ let userQuestionDraft = '';
 let pngRatio: '9:16' | '1:1' = '9:16';
 let pngHideRealName = true;
 let datePicker: PixelDatePickerHandle | null = null;
+let ambientCanvas: AmbientCanvasController | null = null;
+let pointerParticles: PointerParticlesController | null = null;
 
 function esc(str: string): string {
   return str
@@ -100,6 +106,8 @@ async function copyText(text: string, successMsg: string) {
 
 function setTheme(theme: ThemeMode) {
   document.documentElement.setAttribute('data-theme', theme);
+  ambientCanvas?.setTheme(theme);
+  pointerParticles?.setTheme(theme);
   document.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((btn) => {
     const active = btn.dataset.setTheme === theme;
     btn.classList.toggle('sdv-frame-btn-amber', active);
@@ -227,7 +235,7 @@ function renderOverviewTab(r: FullReading) {
             <h2 class="sdv-title">${esc(arch.title)}</h2>
             <div class="bn-keywords">${arch.keywords.map((k) => `<span class="bn-tag">${esc(k)}</span>`).join('')}</div>
           </div>
-          <p class="sdv-body-text">${esc(arch.summary)}</p>
+          <p class="sdv-body-text bn-typewriter" data-tw-summary>${esc(arch.summary)}</p>
           <p class="sdv-body-text"><strong>Điểm mạnh:</strong> ${esc(arch.strengths)}</p>
           <p class="sdv-body-text"><strong>Bài học trưởng thành:</strong> ${esc(arch.growth)}</p>
           <p class="sdv-body-text sdv-muted"><strong>Gợi ý nghề nghiệp:</strong> ${esc(arch.careerHint)}</p>
@@ -251,6 +259,7 @@ function renderOverviewTab(r: FullReading) {
         </div>
       </div>
     `;
+    runTypewriter(el.querySelector<HTMLElement>('[data-tw-summary]'), arch.summary);
     return;
   }
 
@@ -271,7 +280,7 @@ function renderOverviewTab(r: FullReading) {
             <h2 class="sdv-title">${esc(arch.title)}</h2>
             <div class="bn-keywords">${arch.keywords.map((k) => `<span class="bn-tag">${esc(k)}</span>`).join('')}</div>
           </div>
-          <p class="sdv-body-text">${esc(arch.summary)}</p>
+          <p class="sdv-body-text bn-typewriter" data-tw-summary>${esc(arch.summary)}</p>
           <p class="sdv-body-text"><strong>Điểm mạnh:</strong> ${esc(arch.strengths)}</p>
           <p class="sdv-body-text"><strong>Định hướng phát triển:</strong> ${esc(arch.growth)}</p>
           <div>${registerTrace('mod-lp', lp.trace)}</div>
@@ -289,6 +298,7 @@ function renderOverviewTab(r: FullReading) {
         ${metricCard('mod-rt', 'Tư Duy Lý Trí (Tên Chính)', modern.rationalThought, `Cách phân tích & ra quyết định từ Tên chính "${r.input.givenName}".`)}
       </div>
     `;
+    runTypewriter(el.querySelector<HTMLElement>('[data-tw-summary]'), arch.summary);
     return;
   }
 
@@ -313,7 +323,7 @@ function renderOverviewTab(r: FullReading) {
             ${destArch.keywords.map((k) => `<span class="bn-tag">${esc(k)}</span>`).join('')}
           </div>
         </div>
-        <p class="sdv-body-text">${esc(destArch.summary)}</p>
+        <p class="sdv-body-text bn-typewriter" data-tw-summary>${esc(destArch.summary)}</p>
         <p class="sdv-body-text sdv-muted">
           <strong>Tên đang đọc theo Chaldean:</strong> "${esc(chaldean.activeNameUsed)}" (${chaldean.activeNameSource === 'nickname' ? 'từ ô Biệt danh / Tên thường gọi' : 'từ ô Tên chính vì bạn để trống Biệt danh'}).
         </p>
@@ -348,6 +358,7 @@ function renderOverviewTab(r: FullReading) {
       )}
     </div>
   `;
+  runTypewriter(el.querySelector<HTMLElement>('[data-tw-summary]'), destArch.summary);
 }
 
 function renderChartsTab(r: FullReading) {
@@ -1026,7 +1037,13 @@ function boot() {
   }
 
   renderSaveSlots();
-  setTheme(SYSTEM_DEFAULT_THEME[activeSystem]);
+  const initialTheme = SYSTEM_DEFAULT_THEME[activeSystem];
+  const ambientEl = document.getElementById('bn-ambient-canvas') as HTMLCanvasElement | null;
+  if (ambientEl) ambientCanvas = initAmbientCanvas(ambientEl, initialTheme);
+  const pointerEl = document.getElementById('bn-pointer-canvas') as HTMLCanvasElement | null;
+  if (pointerEl) pointerParticles = initPointerParticles(pointerEl, initialTheme);
+
+  setTheme(initialTheme);
   runCalculation();
 }
 
