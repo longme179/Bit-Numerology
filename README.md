@@ -90,7 +90,7 @@ Bit-Numerology/
 ├── public/
 │   ├── favicon.png / logo-magic8.png    # Original 8-bit Magic 8-Ball logo
 │   ├── icon-github.png                  # Original 8-bit GitHub Octocat icon
-│   ├── bg-day.png / bg-dusk.png / bg-night.png  # 320x180 Bayer-dithered scenic backgrounds
+│   ├── bg-day.png / bg-dusk.png / bg-night.png  # 480x270 shader-graded Stardew scenic backgrounds
 │   └── donate-qr.png                    # Pixel-art framed static VietQR
 ├── scripts/
 │   └── generate_scenic_bgs.py           # Deterministic Python/Pillow pixel-art generator

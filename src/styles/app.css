@@ -67,6 +67,15 @@ body {
   gap: var(--sdv-space-1);
 }
 
+.bn-topbar__actions .sdv-btn {
+  font-family: var(--sdv-font-display);
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  text-shadow: 1px 1px 0 var(--sdv-parchment-highlight);
+}
+
 /* Privacy commitment strip */
 .bn-privacy-strip {
   display: flex;
