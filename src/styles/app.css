@@ -519,6 +519,17 @@ body {
 }
 
 /* Science Lens Tab & Optional TIPI Big Five Self-Check */
+.bn-science-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sdv-space-3);
+  align-items: stretch;
+}
+
+.bn-note-sm {
+  font-size: 18px;
+}
+
 .bn-science-cite {
   margin: 0;
   font-family: var(--sdv-font-ui);
@@ -807,6 +818,7 @@ body {
   .bn-system-grid,
   .bn-form-grid,
   .bn-hero,
+  .bn-science-grid,
   .bn-donate-layout {
     grid-template-columns: 1fr;
   }
@@ -970,5 +982,9 @@ body {
 
   .bn-science-cite {
     font-size: 12px;
+  }
+
+  .bn-note-sm {
+    font-size: 15px;
   }
 }

@@ -117,28 +117,30 @@ export function computeSeasonChronotype(birthIso: string): SeasonChronotypeInfo 
  */
 const SOFT_DIGRAPHS = new Set(['NG', 'NH', 'PH', 'TH', 'GH', 'GI']);
 const SHARP_DIGRAPHS = new Set(['CH', 'TR', 'KH', 'QU']);
-const SOFT_SINGLES = new Set(['M', 'N', 'L', 'R', 'V', 'W', 'Y', 'O', 'U', 'A', 'H']);
+const SOFT_SINGLES = new Set(['M', 'N', 'L', 'R', 'V', 'W', 'Y', 'O', 'U', 'A', 'H', 'F']);
 const SHARP_SINGLES = new Set(['K', 'C', 'Q', 'T', 'P', 'B', 'D', 'G', 'X', 'S', 'Z', 'J', 'I', 'E']);
 
 export function analyzeNameSoundSymbolism(rawName: string): NamePhoneticsInfo {
   const clean = normalizeVietnamese(rawName);
-  const compact = clean.replace(/\s+/g, '');
+  const words = clean ? clean.split(' ') : [];
   let softCount = 0;
   let sharpCount = 0;
 
-  let i = 0;
-  while (i < compact.length) {
-    const pair = compact.slice(i, i + 2);
-    if (pair.length === 2 && (SOFT_DIGRAPHS.has(pair) || SHARP_DIGRAPHS.has(pair))) {
-      if (SOFT_DIGRAPHS.has(pair)) softCount++;
-      else sharpCount++;
-      i += 2;
-      continue;
+  for (const word of words) {
+    let i = 0;
+    while (i < word.length) {
+      const pair = word.slice(i, i + 2);
+      if (pair.length === 2 && (SOFT_DIGRAPHS.has(pair) || SHARP_DIGRAPHS.has(pair))) {
+        if (SOFT_DIGRAPHS.has(pair)) softCount++;
+        else sharpCount++;
+        i += 2;
+        continue;
+      }
+      const ch = word[i];
+      if (SOFT_SINGLES.has(ch)) softCount++;
+      else if (SHARP_SINGLES.has(ch)) sharpCount++;
+      i += 1;
     }
-    const ch = compact[i];
-    if (SOFT_SINGLES.has(ch)) softCount++;
-    else if (SHARP_SINGLES.has(ch)) sharpCount++;
-    i += 1;
   }
 
   const total = Math.max(1, softCount + sharpCount);

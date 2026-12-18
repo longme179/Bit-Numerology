@@ -328,11 +328,16 @@ describe('6. Science Lens & TIPI Big Five Scoring', () => {
     expect(summer.caveatVi).toContain('nhiệt đới');
   });
 
-  it('distinguishes soft (Bouba) vs sharp (Kiki) Vietnamese names accurately', () => {
+  it('distinguishes soft (Bouba) vs sharp (Kiki) Vietnamese names and covers all 26 A-Z letters', () => {
     const soft = analyzeNameSoundSymbolism('Mây Lan');
     const sharp = analyzeNameSoundSymbolism('Kiệt Trúc');
     expect(soft.softnessIndex).toBeGreaterThan(20);
     expect(sharp.softnessIndex).toBeLessThan(-20);
+
+    // Every single letter A..Z spaced individually must be classified (zero dropped letters like F)
+    const alpha = analyzeNameSoundSymbolism('A B C D E F G H I J K L M N O P Q R S T U V W X Y Z');
+    expect(alpha.softCount + alpha.sharpCount).toBe(26);
+    expect(analyzeNameSoundSymbolism('Felix').softCount).toBeGreaterThan(0);
   });
 
   it('computes exact chronological age and developmental stages across birthday boundary', () => {
