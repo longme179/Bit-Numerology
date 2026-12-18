@@ -504,7 +504,7 @@ function renderChartsTab(r: FullReading) {
           ${m.challenges
             .map(
               (c) => `
-            <div class="sdv-9slice sdv-frame-slot bn-metric-card" style="background: var(--sdv-parchment-letter);">
+            <div class="bn-subcard bn-metric-card">
               <div class="bn-metric-card__top">
                 <span class="bn-metric-card__label">${esc(c.label)}</span>
                 <span class="bn-metric-card__val">${c.value}</span>
@@ -795,7 +795,7 @@ function renderLoveTab(r: FullReading) {
           </button>
         </div>
         <div class="bn-science-grid">
-          <article class="sdv-9slice sdv-frame-slot sdv-card bn-stack" style="background: var(--sdv-parchment-letter);">
+          <article class="bn-subcard bn-stack">
             <span class="bn-tag ${dynamicsTagClass(couple.phillips.dynamics)}">HỆ 1 PHILLIPS • ${esc(couple.phillips.dynamicsLabelVi)}</span>
             <h4 class="sdv-subtitle">Chủ Đạo ${esc(couple.phillips.rulingA)} ↔ ${esc(couple.phillips.rulingB)}</h4>
             <p class="sdv-body-text">${esc(couple.phillips.summaryVi)}</p>
@@ -815,7 +815,7 @@ function renderLoveTab(r: FullReading) {
             }
           </article>
 
-          <article class="sdv-9slice sdv-frame-slot sdv-card bn-stack" style="background: var(--sdv-parchment-letter);">
+          <article class="bn-subcard bn-stack">
             <span class="bn-tag bn-tag--transform">HỆ 2 PYTHAGORAS HIỆN ĐẠI</span>
             <h4 class="sdv-subtitle">3 Trục Cốt Lõi &amp; Cầu Nối Cặp Đôi (${couple.modern.coupleBridge})</h4>
             ${couple.modern.axes
@@ -833,7 +833,7 @@ function renderLoveTab(r: FullReading) {
             <p class="sdv-body-text bn-note-sm"><strong>${esc(couple.modern.bridgeNoteVi)}</strong></p>
           </article>
 
-          <article class="sdv-9slice sdv-frame-slot sdv-card bn-stack" style="background: var(--sdv-parchment-letter);">
+          <article class="bn-subcard bn-stack">
             <span class="bn-tag ${dynamicsTagClass(couple.chaldean.destinyEval.dynamics)}">HỆ 3 CHALDEAN (CHEIRO)</span>
             <h4 class="sdv-subtitle">Hành Tinh Chủ Quản Cặp Đôi</h4>
             <p class="sdv-body-text" style="margin:0;">
@@ -848,7 +848,7 @@ function renderLoveTab(r: FullReading) {
             <p class="sdv-body-text sdv-muted bn-note-sm">${esc(couple.chaldean.psychicEval.detailVi)}</p>
           </article>
 
-          <article class="sdv-9slice sdv-frame-slot sdv-card bn-stack" style="background: var(--sdv-parchment-letter);">
+          <article class="bn-subcard bn-stack">
             <span class="bn-tag bn-tag--fortunate">GÓC NHÌN KHOA HỌC CẶP ĐÔI</span>
             <h4 class="sdv-subtitle">Độ Tuổi, Nhịp Sinh Học &amp; Giao Tiếp</h4>
             <p class="sdv-body-text bn-note-sm">${esc(couple.science.ageStageNoteVi)}</p>
@@ -1023,7 +1023,7 @@ function renderScienceTab(r: FullReading) {
   const tipiBarsHtml = tipiResult
     ? `
       <div class="bn-stack bn-tipi-results">
-        <div class="sdv-9slice sdv-frame-slot sdv-card bn-stack" style="background: var(--sdv-parchment-letter);">
+        <div class="bn-subcard bn-stack">
           <h4 class="sdv-subtitle">Kết Quả Big Five (OCEAN) Thực Chứng vs. Con Số Cốt Lõi (${esc(coreNum.display)} — ${esc(coreArch.title)})</h4>
           <p class="sdv-body-text sdv-muted bn-note-sm">
             Hãy tự đối chiếu 5 thanh tâm lý bạn vừa tự đánh giá với 3 từ khóa của số ${esc(coreNum.display)} (<strong>${esc(coreArch.keywords.join(', '))}</strong>) — điểm trùng khớp là gợi ý tốt, điểm khác biệt cho thấy con người thật của bạn phong phú hơn bất kỳ con số nào!

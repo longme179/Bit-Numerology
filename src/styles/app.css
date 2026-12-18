@@ -534,6 +534,16 @@ body {
   font-size: 18px;
 }
 
+/* High-contrast bright parchment nested sub-card (avoids dark slot-sunken fill over text) */
+.bn-subcard {
+  background: var(--sdv-parchment-highlight);
+  border: 3px solid var(--sdv-wood-outline);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.55),
+    inset -2px -2px 0 var(--sdv-parchment-bevel);
+  padding: var(--sdv-space-2);
+}
+
 .bn-science-cite {
   margin: 0;
   font-family: var(--sdv-font-ui);
