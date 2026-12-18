@@ -1,0 +1,266 @@
+import { describe, expect, it } from 'vitest';
+import {
+  analyzeWords,
+  calculateChaldean,
+  calculateModern,
+  calculatePhillips,
+  classifyY,
+  computeFullReading,
+  computePersonalCycles,
+  normalizeVietnamese,
+  parseIsoDate,
+  reduceMaster,
+  resolveChaldeanCompound,
+} from '../src/engines';
+
+describe('1. Normalizer & Vietnamese + Letter Y rules', () => {
+  it('normalizes Vietnamese diacritics and Đ/đ properly', () => {
+    expect(normalizeVietnamese('Nguyễn Thị Thúy Đan')).toBe('NGUYEN THI THUY DAN');
+    expect(normalizeVietnamese('Đặng Hoàng Ấu Ước')).toBe('DANG HOANG AU UOC');
+    expect(normalizeVietnamese('  Lê-Đỗ  Quỳnh, Hương! ')).toBe('LE DO QUYNH HUONG');
+  });
+
+  it('applies Hans Decoz 8 rules for Y correctly', () => {
+    expect(classifyY('YVONNE', 0, 'decoz').isVowel).toBe(true);   // Rule 1
+    expect(classifyY('VY', 1, 'decoz').isVowel).toBe(true);       // Rule 2
+    expect(classifyY('MY', 1, 'decoz').isVowel).toBe(true);       // Rule 2
+    expect(classifyY('YOLANDA', 0, 'decoz').isVowel).toBe(false); // Rule 3
+    expect(classifyY('HUY', 2, 'decoz').isVowel).toBe(false);     // Rule 4 (after U)
+    expect(classifyY('KAY', 2, 'decoz').isVowel).toBe(false);     // Rule 4 (after A)
+    expect(classifyY('LYNN', 1, 'decoz').isVowel).toBe(true);     // Rule 5
+    expect(classifyY('NGUYEN', 3, 'decoz').isVowel).toBe(false);  // Rule 6 (between U and E)
+    expect(classifyY('Y', 0, 'decoz').isVowel).toBe(true);        // Single letter Ý
+  });
+
+  it('respects strict A,E,I,O,U mode for Y', () => {
+    expect(classifyY('VY', 1, 'strict').isVowel).toBe(false);
+    expect(classifyY('LYNN', 1, 'strict').isVowel).toBe(false);
+  });
+
+  it('maps CHEIRO accurately in both Pythagorean (40/4) and Chaldean (23/5)', () => {
+    const py = analyzeWords('CHEIRO', 'pythagorean')[0];
+    const ch = analyzeWords('CHEIRO', 'chaldean')[0];
+    expect(py.allSum).toBe(40);
+    expect(ch.allSum).toBe(23);
+  });
+
+  it('rejects invalid calendar dates', () => {
+    expect(() => parseIsoDate('2025-02-29')).toThrow();
+    expect(() => parseIsoDate('14-08-1995')).toThrow();
+  });
+});
+
+describe('2. Modern Pythagorean Engine (Decoz / Goodwin)', () => {
+  it('matches research doc example 1: August 12, 1990 -> Life Path 3', () => {
+    const res = calculateModern(
+      { familyMiddleName: 'Nguyen Van', givenName: 'An', birthDate: '1990-08-12' },
+      '2026-02-03'
+    );
+    expect(res.lifePath.value).toBe(3);
+    expect(res.lifePath.display).toBe('3');
+  });
+
+  it('matches research doc example 2: November 22, 1983 -> Life Path 9 (11+22+3=36->9)', () => {
+    const res = calculateModern(
+      { familyMiddleName: 'Nguyen Van', givenName: 'An', birthDate: '1983-11-22' },
+      '2026-02-03'
+    );
+    expect(res.lifePath.value).toBe(9);
+    expect(res.periodCycles[0].value).toBe(11);
+    expect(res.periodCycles[1].value).toBe(22);
+    expect(res.periodCycles[2].value).toBe(3);
+  });
+
+  it('detects Karmic Debt 19/1 on 1995-08-14 (M=8, D=5, Y=6 -> 19 -> 10 -> 1)', () => {
+    const res = calculateModern(
+      { familyMiddleName: 'Nguyen Thi', givenName: 'Thuy', birthDate: '1995-08-14' },
+      '2026-05-15'
+    );
+    expect(res.lifePath.value).toBe(1);
+    expect(res.lifePath.karmicDebt).toBe(19);
+    expect(res.lifePath.display).toBe('19/1');
+    // Birthday 14 also triggers Karmic Debt 14/5
+    expect(res.birthday.karmicDebt).toBe(14);
+    expect(res.karmicDebts.map((k) => k.code)).toContain('19/1');
+    expect(res.karmicDebts.map((k) => k.code)).toContain('14/5');
+  });
+
+  it('detects Master Numbers 11, 22, 33 and Karmic Debts 13, 14, 16, 19 cleanly', () => {
+    expect(reduceMaster(29, false).value).toBe(11);
+    expect(reduceMaster(22, false).isMaster).toBe(true);
+    expect(reduceMaster(33, false).value).toBe(33);
+    expect(reduceMaster(13, true).karmicDebt).toBe(13);
+    expect(reduceMaster(14, true).karmicDebt).toBe(14);
+    expect(reduceMaster(16, true).karmicDebt).toBe(16);
+    expect(reduceMaster(19, true).karmicDebt).toBe(19);
+    expect(reduceMaster(28, true).karmicDebt).toBeUndefined();
+  });
+
+  it('computes Rational Thought strictly from Vietnamese Given Name + Birth Day', () => {
+    // AN = A(1) + N(5) = 6; Day 14 -> 5; 6 + 5 = 11 (Master kept!)
+    const res = calculateModern(
+      { familyMiddleName: 'Nguyễn Văn', givenName: 'An', birthDate: '1995-08-14' },
+      '2026-05-15'
+    );
+    expect(res.rationalThought.value).toBe(11);
+    expect(res.rationalThought.isMaster).toBe(true);
+  });
+
+  it('computes Challenges allowing 0 (single-digit reduction before subtraction)', () => {
+    // 2000-02-02: m1=2, d1=2, y1=2 -> C1=0, C2=0, C3=0, C4=0
+    const res = calculateModern(
+      { familyMiddleName: 'Trần', givenName: 'Minh', birthDate: '2000-02-02' },
+      '2026-05-15'
+    );
+    expect(res.challenges.map((c) => c.value)).toEqual([0, 0, 0, 0]);
+  });
+
+  it('computes Personal Year / Month / Day matching research doc example (May 15 in Feb 3, 2026)', () => {
+    const cycles = computePersonalCycles('1992-05-15', '2026-02-03');
+    expect(cycles.personalYear.value).toBe(3);
+    expect(cycles.personalMonth.value).toBe(5);
+    expect(cycles.personalDay.value).toBe(8);
+  });
+
+  it('computes Subconscious Self + Karmic Lessons summing to 9', () => {
+    const res = calculateModern(
+      { familyMiddleName: 'Lê Đỗ Quỳnh', givenName: 'Hương', birthDate: '1988-03-19' },
+      '2026-05-15'
+    );
+    expect(res.subconsciousSelf + res.karmicLessons.length).toBe(9);
+  });
+});
+
+describe('3. David A. Phillips Engine', () => {
+  it('keeps Ruling Number 10 on 1995-08-14 and sets Peak 1 age = 35 (36 - 1)', () => {
+    const res = calculatePhillips(
+      { familyMiddleName: 'Nguyễn Thị', givenName: 'Thúy', birthDate: '1995-08-14' },
+      '2026-05-15'
+    );
+    expect(res.rulingNumber.value).toBe(10);
+    expect(res.rulingNumber.display).toBe('10');
+    expect(res.pyramids[0].peakAge).toBe(35);
+    expect(res.pyramids[1].peakAge).toBe(44);
+    expect(res.pyramids[2].peakAge).toBe(53);
+    expect(res.pyramids[3].peakAge).toBe(62);
+  });
+
+  it('keeps Ruling Number 22/4 (e.g. 2009-09-02: sum=22) and sets Peak 1 age = 32 (36 - 4)', () => {
+    const res = calculatePhillips(
+      { familyMiddleName: 'Phạm', givenName: 'Long', birthDate: '2009-09-02' },
+      '2026-05-15'
+    );
+    expect(res.rulingNumber.value).toBe(22);
+    expect(res.rulingNumber.display).toBe('22/4');
+    expect(res.pyramids[0].peakAge).toBe(32);
+  });
+
+  it('reduces 33 -> 6 in Phillips (never keeps 33)', () => {
+    // 1995-07-02 -> 1+9+9+5+0+7+0+2 = 33 -> 6
+    const res = calculatePhillips(
+      { familyMiddleName: 'Trần', givenName: 'An', birthDate: '1995-07-02' },
+      '2026-05-15'
+    );
+    expect(res.rulingNumber.value).toBe(6);
+    expect(res.rulingNumber.display).toBe('6');
+  });
+
+  it('detects Arrows of Strength, 7 Arrows of Weakness (never empty 1-2-3), and Isolated Numbers', () => {
+    // 2000-02-02: digits = [2,2,2] -> only 2 present; missing 3-6-9, 1-4-7, 4-5-6, 7-8-9, 1-5-9, 3-5-7 (6 empty arrows; 2-5-8 has 2; 1-2-3 is never a weakness arrow)
+    const res = calculatePhillips(
+      { familyMiddleName: 'Lê', givenName: 'An', birthDate: '2000-02-02' },
+      '2026-05-15'
+    );
+    expect(res.birthChart.weaknessArrows.map((a) => a.id)).not.toContain('1-2-3');
+    expect(res.birthChart.weaknessArrows.map((a) => a.id)).toContain('1-4-7');
+    expect(res.birthChart.weaknessArrows.map((a) => a.id)).toContain('3-6-9');
+
+    // 1990-01-01 -> digits 1,9,9,1,1 -> 1 is isolated (2,4,5 missing), 9 is isolated (5,6,8 missing)
+    const iso = calculatePhillips(
+      { familyMiddleName: 'Lê', givenName: 'An', birthDate: '1990-01-01' },
+      '2026-05-15'
+    );
+    expect(iso.birthChart.isolatedNumbers).toEqual([1, 9]);
+  });
+});
+
+describe('4. Chaldean & Lo Shu Engine', () => {
+  it('computes CHEIRO as Compound 23 -> Single 5 (The Royal Star of the Lion)', () => {
+    const res = calculateChaldean({
+      familyMiddleName: 'Louis',
+      givenName: 'Hamon',
+      nickname: 'Cheiro',
+      birthDate: '1866-11-01',
+    });
+    expect(res.activeNameUsed).toBe('Cheiro');
+    expect(res.activeNameSource).toBe('nickname');
+    expect(res.goodmanName.compound).toBe(23);
+    expect(res.goodmanName.value).toBe(5);
+    expect(res.cheiroName.compound).toBe(23);
+  });
+
+  it('computes multi-word Cheiro method (Jimmy 11->2 + Carter 17->8 = 10->1)', () => {
+    // J(1)+I(1)+M(4)+M(4)+Y(1) = 11 -> 2; C(3)+A(1)+R(2)+T(4)+E(5)+R(2) = 17 -> 8; Cheiro = 2+8 = 10 -> 1
+    const res = calculateChaldean({
+      familyMiddleName: 'James',
+      givenName: 'Carter',
+      nickname: 'Jimmy Carter',
+      birthDate: '1924-10-01',
+    });
+    expect(res.words[0].rawSum).toBe(11);
+    expect(res.words[1].rawSum).toBe(17);
+    expect(res.cheiroName.compound).toBe(10);
+    expect(res.cheiroName.value).toBe(1);
+    expect(res.goodmanName.compound).toBe(28);
+    expect(res.goodmanName.value).toBe(1);
+  });
+
+  it('handles sums > 52 cleanly (68 -> 14/5; 53 -> single 8 with null compound)', () => {
+    const r68 = resolveChaldeanCompound(68);
+    expect(r68.compound).toBe(14);
+    expect(r68.single).toBe(5);
+
+    const r53 = resolveChaldeanCompound(53);
+    expect(r53.compound).toBeNull();
+    expect(r53.single).toBe(8);
+  });
+
+  it('reduces Master 22/11 to single digit in Chaldean Destiny and builds Lo Shu Grid', () => {
+    // 2009-09-02 -> sum=22 -> Chaldean Destiny = 4 (Uranus/Rahu)
+    const res = calculateChaldean({
+      familyMiddleName: 'Phạm',
+      givenName: 'Long',
+      birthDate: '2009-09-02',
+    });
+    expect(res.destinyNumber.value).toBe(4);
+    expect(res.destinyPlanet.vedic).toBe('Rahu');
+    expect(res.activeNameSource).toBe('givenName');
+
+    // 1945-06-28 -> has 4,5,6 (Golden Yog) and 2,5,8 (Silver Yog)
+    const yog = calculateChaldean({
+      familyMiddleName: 'Test',
+      givenName: 'User',
+      birthDate: '1945-06-28',
+    });
+    const completeIds = yog.loShu.planes.filter((p) => p.complete).map((p) => p.id);
+    expect(completeIds).toContain('4-5-6');
+    expect(completeIds).toContain('2-5-8');
+  });
+});
+
+describe('5. Cross-System Full Reading & Comparison', () => {
+  it('computes all 3 systems and flags core differences clearly on 1995-08-14', () => {
+    const full = computeFullReading({
+      familyMiddleName: 'Nguyễn Thị',
+      givenName: 'Thúy',
+      nickname: 'Mây',
+      birthDate: '1995-08-14',
+      referenceDate: '2026-05-15',
+    });
+    expect(full.phillips.rulingNumber.display).toBe('10');
+    expect(full.modern.lifePath.display).toBe('19/1');
+    expect(full.chaldean.destinyNumber.display).toBe('1');
+    expect(full.comparison.hasCoreDifference).toBe(true);
+    expect(full.comparison.diffs.length).toBe(3);
+  });
+});

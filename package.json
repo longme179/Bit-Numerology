@@ -1,0 +1,19 @@
+{
+  "name": "bit-numerology",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Free, privacy-first, Stardew-inspired pixel-art 3-system Numerology Web App (David Phillips, Modern Pythagorean, Chaldean + Lo Shu)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.1.1"
+  }
+}

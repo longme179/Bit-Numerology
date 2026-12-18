@@ -1,0 +1,1015 @@
+import './vendor/stardew-ui/src/styles/tokens.css';
+import './vendor/stardew-ui/src/styles/nine-slice.css';
+import './vendor/stardew-ui/src/styles/components.css';
+import './styles/theme-numerology.css';
+import './styles/app.css';
+import './styles/print.css';
+
+import {
+  initSdvButtons,
+  initSdvModals,
+  initSdvTabs,
+} from './vendor/stardew-ui/src/components/stardew-ui.js';
+
+import {
+  renderArtifactSvg,
+  renderGrid3x3Svg,
+  renderLoShuSvg,
+  renderPyramidSvg,
+  renderWave9Svg,
+} from './charts/pixel-charts';
+import { SITE_CONFIG } from './config/site-config';
+import { getChaldeanCompound } from './content/chaldean-compounds';
+import { buildAiPrompts } from './content/prompts';
+import {
+  CHALLENGE_CONTENT,
+  getArchetype,
+  ISOLATED_CONTENT,
+  KARMIC_DEBT_CONTENT,
+  PERSONAL_YEAR_CONTENT,
+} from './content/shared-numbers';
+import {
+  computeFullReading,
+  todayIsoDate,
+  type FullReading,
+  type NumberMetric,
+  type NumerologySystem,
+  type StepTrace,
+  type ThemeMode,
+  type YRuleMode,
+} from './engines';
+import { renderPngStatCard } from './ui/png-card';
+import { deleteSaveSlot, loadSaveSlots, upsertSaveSlot } from './ui/save-slots';
+import { buildShareUrl, parseShareUrl } from './ui/url-share';
+
+const SYSTEM_DEFAULT_THEME: Record<NumerologySystem, ThemeMode> = {
+  phillips: 'day',
+  modern: 'dusk',
+  chaldean: 'night',
+};
+
+const SYSTEM_LABELS: Record<NumerologySystem, string> = {
+  phillips: 'Hệ 1: Nhân Số Học David A. Phillips',
+  modern: 'Hệ 2: Pythagoras Hiện Đại (Decoz / Goodwin)',
+  chaldean: 'Hệ 3: Chaldean (Cheiro) & Lưới Lạc Thư',
+};
+
+let activeSystem: NumerologySystem = 'phillips';
+let currentReading: FullReading | null = null;
+let traceRegistry = new Map<string, StepTrace>();
+let userQuestionDraft = '';
+let pngRatio: '9:16' | '1:1' = '9:16';
+let pngHideRealName = true;
+
+function esc(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+let toastTimer: number | undefined;
+function showToast(msg: string) {
+  const el = document.getElementById('bn-toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    el.hidden = true;
+  }, 2600);
+}
+
+async function copyText(text: string, successMsg: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(successMsg);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast(successMsg);
+  }
+}
+
+function setTheme(theme: ThemeMode) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((btn) => {
+    const active = btn.dataset.setTheme === theme;
+    btn.classList.toggle('sdv-frame-btn-amber', active);
+    btn.classList.toggle('sdv-frame-btn', !active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function setActiveSystem(sys: NumerologySystem, autoTheme = true) {
+  activeSystem = sys;
+  if (autoTheme) setTheme(SYSTEM_DEFAULT_THEME[sys]);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-pick-system]').forEach((card) => {
+    const sel = card.dataset.pickSystem === sys;
+    card.classList.toggle('is-selected', sel);
+    card.setAttribute('aria-checked', String(sel));
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-switch-system]').forEach((btn) => {
+    const sel = btn.dataset.switchSystem === sys;
+    btn.classList.toggle('sdv-frame-btn-amber', sel);
+    btn.classList.toggle('sdv-frame-btn', !sel);
+  });
+
+  if (currentReading) renderAllTabs(currentReading);
+}
+
+function registerTrace(id: string, trace: StepTrace): string {
+  traceRegistry.set(id, trace);
+  return `<button type="button" class="bn-trace-btn" data-open-trace="${esc(id)}">Soi phép tính</button>`;
+}
+
+function openTraceModal(id: string) {
+  const trace = traceRegistry.get(id);
+  const modal = document.getElementById('trace-modal');
+  const titleEl = document.getElementById('trace-modal-title');
+  const formulaEl = document.getElementById('trace-modal-formula');
+  const bodyEl = document.getElementById('trace-modal-body');
+  if (!trace || !modal || !titleEl || !formulaEl || !bodyEl) return;
+
+  titleEl.textContent = trace.title;
+  formulaEl.textContent = `Công thức: ${trace.formula}`;
+
+  const wordsHtml = trace.words?.length
+    ? `
+      <div>
+        <div class="sdv-label">Phân rã từng chữ cái (Xanh lá = Nguyên âm • Viền đỏ = Chữ Y):</div>
+        ${trace.words
+          .map(
+            (w) => `
+          <div class="bn-letter-row">
+            ${w.letters
+              .map(
+                (l) => `
+              <span class="bn-letter-chip ${l.isVowel ? 'is-vowel' : ''} ${l.isY ? 'is-y' : ''}" title="${esc(l.yReason || (l.isVowel ? 'Nguyên âm' : 'Phụ âm'))}">
+                <strong>${esc(l.char)}</strong>
+                <span>${l.value}</span>
+              </span>`
+              )
+              .join('')}
+          </div>
+          ${w.letters
+            .filter((l) => l.isY && l.yReason)
+            .map((l) => `<p class="sdv-body-text sdv-muted" style="font-size:18px;">• Chữ Y trong "${esc(w.word)}": ${esc(l.yReason!)}</p>`)
+            .join('')}
+        `
+          )
+          .join('')}
+      </div>
+    `
+    : '';
+
+  const stepsHtml = `
+    <ol class="sdv-body-text" style="margin:0; padding-left: 22px;">
+      ${trace.steps.map((s) => `<li>${esc(s)}</li>`).join('')}
+    </ol>
+  `;
+
+  const noteHtml = trace.note
+    ? `<p class="sdv-body-text" style="padding: 6px 10px; background: rgba(250,147,5,0.2); border-left: 4px solid var(--sdv-wood-mid);">${esc(trace.note)}</p>`
+    : '';
+
+  bodyEl.innerHTML = `${wordsHtml}${stepsHtml}${noteHtml}`;
+  modal.hidden = false;
+}
+
+function metricCard(id: string, label: string, metric: NumberMetric, desc: string): string {
+  return `
+    <div class="sdv-9slice sdv-frame-parchment bn-metric-card">
+      <div>
+        <div class="bn-metric-card__top">
+          <span class="bn-metric-card__label">${esc(label)}</span>
+          <span class="bn-metric-card__val">${esc(metric.display)}</span>
+        </div>
+        <p class="bn-metric-card__desc">${esc(desc)}</p>
+      </div>
+      ${registerTrace(id, metric.trace)}
+    </div>
+  `;
+}
+
+function renderOverviewTab(r: FullReading) {
+  const el = document.getElementById('tab-panel-overview');
+  if (!el) return;
+
+  const { phillips, modern, chaldean } = r;
+
+  if (activeSystem === 'phillips') {
+    const rn = phillips.rulingNumber;
+    const arch = getArchetype(rn.value);
+    const py = phillips.cycles.personalYear;
+    const pyInfo = PERSONAL_YEAR_CONTENT[py.value];
+
+    el.innerHTML = `
+      <div class="sdv-9slice sdv-frame-parchment sdv-card bn-hero">
+        <div class="sdv-9slice sdv-frame-slot bn-hero__crest">
+          ${renderArtifactSvg(rn.value, 56)}
+          <div class="bn-hero__number">${esc(rn.display)}</div>
+          <span class="sdv-label">${esc(arch.artifactName)}</span>
+        </div>
+        <div class="bn-stack">
+          <div>
+            <span class="sdv-subtitle">CON SỐ CHỦ ĐẠO (DAVID A. PHILLIPS)</span>
+            <h2 class="sdv-title">${esc(arch.title)}</h2>
+            <div class="bn-keywords">${arch.keywords.map((k) => `<span class="bn-tag">${esc(k)}</span>`).join('')}</div>
+          </div>
+          <p class="sdv-body-text">${esc(arch.summary)}</p>
+          <p class="sdv-body-text"><strong>Điểm mạnh:</strong> ${esc(arch.strengths)}</p>
+          <p class="sdv-body-text"><strong>Bài học trưởng thành:</strong> ${esc(arch.growth)}</p>
+          <p class="sdv-body-text sdv-muted"><strong>Gợi ý nghề nghiệp:</strong> ${esc(arch.careerHint)}</p>
+          <div>${registerTrace('ph-rn', rn.trace)}</div>
+        </div>
+      </div>
+
+      <div class="bn-metrics-grid">
+        ${metricCard('ph-py', `Năm Cá Nhân (${r.input.referenceDate.slice(0, 4)})`, py, `${pyInfo.theme}: ${pyInfo.advice}`)}
+        ${metricCard('ph-pm', 'Tháng Cá Nhân', phillips.cycles.personalMonth, 'Nhịp năng lượng chủ đạo trong tháng dương lịch hiện tại.')}
+        ${metricCard('ph-pd', 'Ngày Cá Nhân Hôm Nay', phillips.cycles.personalDay, 'Gợi ý trọng tâm hành động cho ngày hôm nay.')}
+        <div class="sdv-9slice sdv-frame-parchment bn-metric-card">
+          <div class="bn-metric-card__top">
+            <span class="bn-metric-card__label">Mũi Tên Sức Mạnh / Trống</span>
+            <span class="bn-metric-card__val">${phillips.birthChart.strengthArrows.length} / ${phillips.birthChart.weaknessArrows.length}</span>
+          </div>
+          <p class="bn-metric-card__desc">
+            Mạnh: ${esc(phillips.birthChart.strengthArrows.map((a) => a.id).join(', ') || 'Chưa có')} •
+            Trống: ${esc(phillips.birthChart.weaknessArrows.map((a) => a.id).join(', ') || 'Không có')}
+          </p>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (activeSystem === 'modern') {
+    const lp = modern.lifePath;
+    const arch = getArchetype(lp.value);
+
+    el.innerHTML = `
+      <div class="sdv-9slice sdv-frame-parchment sdv-card bn-hero">
+        <div class="sdv-9slice sdv-frame-slot bn-hero__crest">
+          ${renderArtifactSvg(lp.value, 56)}
+          <div class="bn-hero__number">${esc(lp.display)}</div>
+          <span class="sdv-label">${esc(arch.artifactName)}</span>
+        </div>
+        <div class="bn-stack">
+          <div>
+            <span class="sdv-subtitle">CHỈ SỐ ĐƯỜNG ĐỜI (PYTHAGORAS HIỆN ĐẠI — 3 BƯỚC)</span>
+            <h2 class="sdv-title">${esc(arch.title)}</h2>
+            <div class="bn-keywords">${arch.keywords.map((k) => `<span class="bn-tag">${esc(k)}</span>`).join('')}</div>
+          </div>
+          <p class="sdv-body-text">${esc(arch.summary)}</p>
+          <p class="sdv-body-text"><strong>Điểm mạnh:</strong> ${esc(arch.strengths)}</p>
+          <p class="sdv-body-text"><strong>Định hướng phát triển:</strong> ${esc(arch.growth)}</p>
+          <div>${registerTrace('mod-lp', lp.trace)}</div>
+        </div>
+      </div>
+
+      <h3 class="sdv-subtitle">Bộ 5 Chỉ Số Cốt Lõi &amp; Các Chỉ Số Phụ Chuyên Sâu</h3>
+      <div class="bn-metrics-grid">
+        ${metricCard('mod-exp', 'Sứ Mệnh (Expression)', modern.expression, getArchetype(modern.expression.value).title)}
+        ${metricCard('mod-soul', 'Linh Hồn (Soul Urge)', modern.soulUrge, `Khát khao sâu thẳm: ${getArchetype(modern.soulUrge.value).keywords.join(', ')}.`)}
+        ${metricCard('mod-pers', 'Nhân Cách (Personality)', modern.personality, `Ấn tượng bên ngoài: ${getArchetype(modern.personality.value).keywords.join(', ')}.`)}
+        ${metricCard('mod-bd', 'Ngày Sinh (Birthday)', modern.birthday, `Năng khiếu bẩm sinh ngày ${r.input.birthDate.slice(8, 10)}.`)}
+        ${metricCard('mod-mat', 'Trưởng Thành (Maturity)', modern.maturity, 'Mục tiêu chín muồi rõ nét dần từ tuổi 35–40+.')}
+        ${metricCard('mod-bal', 'Cân Bằng (Balance)', modern.balance, 'Phản ứng bản năng giúp giữ thăng bằng khi áp lực.')}
+        ${metricCard('mod-rt', 'Tư Duy Lý Trí (Tên Chính)', modern.rationalThought, `Cách phân tích & ra quyết định từ Tên chính "${r.input.givenName}".`)}
+      </div>
+    `;
+    return;
+  }
+
+  // Chaldean Overview
+  const destArch = getArchetype(chaldean.destinyNumber.value);
+  const cheiroComp = getChaldeanCompound(chaldean.cheiroName.compound);
+  const goodmanComp = getChaldeanCompound(chaldean.goodmanName.compound);
+
+  el.innerHTML = `
+    <div class="sdv-9slice sdv-frame-parchment sdv-card bn-hero">
+      <div class="sdv-9slice sdv-frame-slot bn-hero__crest">
+        ${renderArtifactSvg(chaldean.destinyNumber.value, 56)}
+        <div class="bn-hero__number">${esc(chaldean.destinyNumber.display)}</div>
+        <span class="sdv-label">${esc(chaldean.destinyPlanet.western.split('(')[0].trim())}</span>
+      </div>
+      <div class="bn-stack">
+        <div>
+          <span class="sdv-subtitle">SỐ ĐỊNH MỆNH CHALDEAN (BHAGYANK) • ${esc(chaldean.destinyPlanet.western)} / ${esc(chaldean.destinyPlanet.vedic)}</span>
+          <h2 class="sdv-title">${esc(destArch.title)}</h2>
+          <div class="bn-keywords">
+            <span class="bn-tag">${esc(chaldean.destinyPlanet.element)}</span>
+            ${destArch.keywords.map((k) => `<span class="bn-tag">${esc(k)}</span>`).join('')}
+          </div>
+        </div>
+        <p class="sdv-body-text">${esc(destArch.summary)}</p>
+        <p class="sdv-body-text sdv-muted">
+          <strong>Tên đang đọc theo Chaldean:</strong> "${esc(chaldean.activeNameUsed)}" (${chaldean.activeNameSource === 'nickname' ? 'từ ô Biệt danh / Tên thường gọi' : 'từ ô Tên chính vì bạn để trống Biệt danh'}).
+        </p>
+        <div>${registerTrace('ch-dest', chaldean.destinyNumber.trace)}</div>
+      </div>
+    </div>
+
+    <div class="bn-metrics-grid">
+      ${metricCard(
+        'ch-psychic',
+        'Số Ngày Sinh (Psychic / Mulank)',
+        chaldean.psychicNumber,
+        `Hành tinh chủ quản: ${chaldean.psychicPlanet.western} (${chaldean.psychicPlanet.vedic}).`
+      )}
+      ${metricCard(
+        'ch-cheiro',
+        `Số Tên — Kiểu Cheiro ("${chaldean.activeNameUsed}")`,
+        chaldean.cheiroName,
+        cheiroComp ? `${cheiroComp.symbolName} (${cheiroComp.categoryLabelVi}): ${cheiroComp.meaning}` : 'Số đơn Chaldean thuần túy.'
+      )}
+      ${metricCard(
+        'ch-goodman',
+        `Số Tên — Kiểu Goodman ("${chaldean.activeNameUsed}")`,
+        chaldean.goodmanName,
+        goodmanComp ? `${goodmanComp.symbolName} (${goodmanComp.categoryLabelVi}): ${goodmanComp.meaning}` : 'Tổng chữ cái nhỏ hơn 10.'
+      )}
+      ${metricCard(
+        'ch-full',
+        'Tham chiếu Họ Tên Đầy Đủ',
+        chaldean.fullBirthNameGoodman,
+        'Tính bằng bảng Chaldean 1–8 trên toàn bộ Họ tên khai sinh để đối chiếu thêm.'
+      )}
+    </div>
+  `;
+}
+
+function renderChartsTab(r: FullReading) {
+  const el = document.getElementById('tab-panel-charts');
+  if (!el) return;
+
+  if (activeSystem === 'phillips') {
+    const { birthChart, nameChart, combinedChart } = r.phillips;
+    el.innerHTML = `
+      <h2 class="sdv-title">Biểu Đồ 3×3 Pitago (David A. Phillips)</h2>
+      <p class="sdv-body-text sdv-muted">Đường xanh lá = Mũi tên Sức mạnh • Đường nét đứt đỏ = Mũi tên Trống • Ô viền nét đứt = Số Cô lập.</p>
+
+      <div class="bn-charts-row">
+        <div class="sdv-9slice sdv-frame-parchment bn-chart-box">
+          <strong class="sdv-subtitle">1. Biểu Đồ Ngày Sinh</strong>
+          ${renderGrid3x3Svg(birthChart, 'Biểu đồ Ngày sinh 3x3')}
+        </div>
+        <div class="sdv-9slice sdv-frame-parchment bn-chart-box">
+          <strong class="sdv-subtitle">2. Biểu Đồ Tên Khai Sinh</strong>
+          ${renderGrid3x3Svg(nameChart, 'Biểu đồ Tên 3x3')}
+        </div>
+        <div class="sdv-9slice sdv-frame-parchment bn-chart-box">
+          <strong class="sdv-subtitle">3. Biểu Đồ Tổng Hợp</strong>
+          ${renderGrid3x3Svg(combinedChart, 'Biểu đồ Tổng hợp 3x3')}
+        </div>
+      </div>
+
+      <div class="bn-charts-row">
+        <div class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+          <h3 class="sdv-subtitle">Mũi Tên Sức Mạnh (Biểu đồ Ngày sinh)</h3>
+          ${
+            birthChart.strengthArrows.length
+              ? birthChart.strengthArrows
+                  .map((a) => `<p class="sdv-body-text"><span class="bn-tag bn-tag--fortunate">${a.id}</span> <strong>${esc(a.nameVi)}:</strong> ${esc(a.shortDesc)}</p>`)
+                  .join('')
+              : '<p class="sdv-body-text sdv-muted">Chưa có trục 3 số liền mạch trên Biểu đồ Ngày sinh (hãy xem Biểu đồ Tổng hợp xem tên của bạn lấp đầy được mũi tên nào!).</p>'
+          }
+        </div>
+        <div class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+          <h3 class="sdv-subtitle">Mũi Tên Trống &amp; Số Cô Lập</h3>
+          ${
+            birthChart.weaknessArrows.length
+              ? birthChart.weaknessArrows
+                  .map((a) => `<p class="sdv-body-text"><span class="bn-tag bn-tag--caution">${a.id}</span> <strong>${esc(a.nameVi)}:</strong> ${esc(a.shortDesc)}</p>`)
+                  .join('')
+              : '<p class="sdv-body-text">Tuyệt vời! Bạn không có Mũi tên Trống nào trên Biểu đồ Ngày sinh.</p>'
+          }
+          ${
+            birthChart.isolatedNumbers.length
+              ? `<hr class="sdv-divider"/>` +
+                birthChart.isolatedNumbers
+                  .map((n) => `<p class="sdv-body-text"><strong>Số ${n} cô lập:</strong> ${esc(ISOLATED_CONTENT[n])}</p>`)
+                  .join('')
+              : ''
+          }
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (activeSystem === 'modern') {
+    const m = r.modern;
+    el.innerHTML = `
+      <h2 class="sdv-title">Bản Đồ Tâm Lý Chuyên Sâu (Pythagoras Hiện Đại)</h2>
+
+      <div class="bn-charts-row">
+        <div class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+          <h3 class="sdv-subtitle">Nợ Nghiệp (Karmic Debt: 13/14/16/19)</h3>
+          ${
+            m.karmicDebts.length
+              ? m.karmicDebts
+                  .map(
+                    (k) => `
+                  <p class="sdv-body-text">
+                    <span class="bn-tag bn-tag--caution">${k.code} (${esc(k.source)})</span><br/>
+                    <strong>${esc(KARMIC_DEBT_CONTENT[k.code].title)}:</strong> ${esc(KARMIC_DEBT_CONTENT[k.code].lesson)}
+                  </p>`
+                  )
+                  .join('')
+              : '<p class="sdv-body-text">Không ghi nhận Nợ Nghiệp (13/14/16/19) trong 5 chỉ số cốt lõi.</p>'
+          }
+        </div>
+
+        <div class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+          <h3 class="sdv-subtitle">Đam Mê Ẩn, Bài Học Nghiệp &amp; Cầu Nối</h3>
+          <p class="sdv-body-text"><strong>Đam Mê Ẩn (Hidden Passion):</strong> Số <strong>${m.hiddenPassion.digits.join(', ')}</strong> (xuất hiện ${m.hiddenPassion.maxCount} lần trong họ tên).</p>
+          <p class="sdv-body-text"><strong>Bài Học Nghiệp (Số thiếu 1–9):</strong> ${m.karmicLessons.length ? m.karmicLessons.join(', ') : 'Đầy đủ cả 9 số!'}</p>
+          <p class="sdv-body-text"><strong>Sức Mạnh Tiềm Thức (Subconscious Self):</strong> <strong>${m.subconsciousSelf} / 9</strong></p>
+          <hr class="sdv-divider"/>
+          <p class="sdv-body-text"><strong>Cầu Nối Đường Đời ↔ Sứ Mệnh:</strong> ${m.bridges.lifePathExpression}</p>
+          <p class="sdv-body-text"><strong>Cầu Nối Linh Hồn ↔ Nhân Cách:</strong> ${m.bridges.soulPersonality}</p>
+        </div>
+      </div>
+
+      <div class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <h3 class="sdv-subtitle">4 Thử Thách Cuộc Đời (Challenges — Cho phép số 0)</h3>
+        <div class="bn-metrics-grid">
+          ${m.challenges
+            .map(
+              (c) => `
+            <div class="sdv-9slice sdv-frame-slot bn-metric-card" style="background: var(--sdv-parchment-letter);">
+              <div class="bn-metric-card__top">
+                <span class="bn-metric-card__label">${esc(c.label)}</span>
+                <span class="bn-metric-card__val">${c.value}</span>
+              </div>
+              <p class="bn-metric-card__desc">${esc(CHALLENGE_CONTENT[c.value])}</p>
+              <span class="sdv-muted" style="font-size:17px;">Phép tính: ${esc(c.trace)}</span>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // Chaldean Charts: Lo Shu Grid + Word-by-Word Compound Analysis
+  const ch = r.chaldean;
+  const cheiroComp = getChaldeanCompound(ch.cheiroName.compound);
+  const goodmanComp = getChaldeanCompound(ch.goodmanName.compound);
+
+  el.innerHTML = `
+    <h2 class="sdv-title">Lưới Lạc Thư (Lo Shu Grid) &amp; Số Ghép Chaldean</h2>
+    <div class="bn-charts-row">
+      <div class="sdv-9slice sdv-frame-parchment bn-chart-box">
+        <strong class="sdv-subtitle">Lưới Lạc Thư từ Ngày Sinh</strong>
+        ${renderLoShuSvg(ch.loShu)}
+        <p class="sdv-body-text sdv-muted" style="font-size:18px; text-align:center;">
+          Vàng = Đường chéo Quyết tâm (4-5-6) • Xanh dương = Đường chéo Tâm linh (2-5-8)
+        </p>
+      </div>
+
+      <div class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <h3 class="sdv-subtitle">Các Trục Lưới Lạc Thư Hoàn Chỉnh</h3>
+        ${
+          ch.loShu.planes.filter((p) => p.complete).length
+            ? ch.loShu.planes
+                .filter((p) => p.complete)
+                .map((p) => `<p class="sdv-body-text"><span class="bn-tag bn-tag--fortunate">${p.id}</span> ${esc(p.nameVi)}</p>`)
+                .join('')
+            : '<p class="sdv-body-text sdv-muted">Chưa có trục 3 số đầy đủ trên Lưới Lạc Thư ngày sinh.</p>'
+        }
+        <hr class="sdv-divider"/>
+        <h3 class="sdv-subtitle">Giải Mã Từng Từ Trong Tên "${esc(ch.activeNameUsed)}"</h3>
+        ${ch.words
+          .map((w) => {
+            const comp = getChaldeanCompound(w.compound);
+            return `<p class="sdv-body-text">
+              <strong>${esc(w.word)}</strong> = ${w.rawSum} → <strong>${w.single}</strong>
+              ${comp ? `<span class="bn-tag bn-tag--${comp.category}">${comp.number}: ${esc(comp.symbolName)} (${esc(comp.categoryLabelVi)})</span>` : ''}
+            </p>`;
+          })
+          .join('')}
+      </div>
+    </div>
+
+    <div class="bn-charts-row">
+      ${[
+        ['Tổng Kiểu Cheiro (Từng từ)', ch.cheiroName.display, cheiroComp],
+        ['Tổng Kiểu Goodman (Cả tên)', ch.goodmanName.display, goodmanComp],
+      ]
+        .map(
+          ([title, disp, comp]) => `
+        <div class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+          <div class="bn-metric-card__top">
+            <span class="sdv-subtitle">${esc(String(title))}</span>
+            <span class="bn-metric-card__val">${esc(String(disp))}</span>
+          </div>
+          ${
+            comp && typeof comp === 'object'
+              ? `<p class="sdv-body-text"><span class="bn-tag bn-tag--${comp.category}">${esc(comp.categoryLabelVi)}</span> <strong>${esc(comp.symbolName)}</strong></p>
+                 <p class="sdv-body-text">${esc(comp.meaning)}</p>`
+              : '<p class="sdv-body-text sdv-muted">Tổng nhỏ hơn 10 nên chỉ đọc theo số đơn &amp; hành tinh chủ quản tương ứng.</p>'
+          }
+        </div>`
+        )
+        .join('')}
+    </div>
+  `;
+}
+
+function renderCyclesTab(r: FullReading) {
+  const el = document.getElementById('tab-panel-cycles');
+  if (!el) return;
+
+  const peaks = activeSystem === 'modern' ? r.modern.pinnacles : r.phillips.pyramids;
+  const peakTitle =
+    activeSystem === 'modern'
+      ? '4 Đỉnh Cao (Pinnacles — Pythagoras Hiện Đại, giữ Master 11/22/33)'
+      : 'Kim Tự Tháp 4 Đỉnh Cao (David A. Phillips — Đỉnh 3/4 giữ 10/11)';
+  const cycles = r.phillips.cycles;
+  const pyInfo = PERSONAL_YEAR_CONTENT[cycles.personalYear.value];
+
+  el.innerHTML = `
+    <h2 class="sdv-title">Chu Kỳ Cuộc Đời &amp; Sóng 9 Năm Cá Nhân</h2>
+
+    <div class="bn-charts-row">
+      <div class="sdv-9slice sdv-frame-parchment bn-chart-box">
+        <strong class="sdv-subtitle">${esc(peakTitle)}</strong>
+        ${renderPyramidSvg(peaks, peakTitle)}
+      </div>
+
+      <div class="sdv-9slice sdv-frame-parchment bn-chart-box">
+        <strong class="sdv-subtitle">Sóng 9 Năm Cá Nhân (Đổi mốc 01/01 dương lịch)</strong>
+        ${renderWave9Svg(cycles.wave9Years)}
+        <p class="sdv-body-text" style="text-align:center;">
+          <strong>Năm ${r.input.referenceDate.slice(0, 4)} — Năm Cá Nhân ${cycles.personalYear.display}: ${esc(pyInfo.theme)}</strong><br/>
+          ${esc(pyInfo.advice)}
+        </p>
+      </div>
+    </div>
+
+    <div class="bn-metrics-grid">
+      ${peaks
+        .map(
+          (p) => `
+        <div class="sdv-9slice sdv-frame-parchment bn-metric-card">
+          <div class="bn-metric-card__top">
+            <span class="bn-metric-card__label">Đỉnh Cao ${p.index} (${p.peakAge} tuổi • ${p.peakYear})</span>
+            <span class="bn-metric-card__val">${esc(p.display)}</span>
+          </div>
+          <p class="bn-metric-card__desc">${esc(getArchetype(p.value).title)}</p>
+          <span class="sdv-muted" style="font-size:17px;">${esc(p.trace)}</span>
+        </div>`
+        )
+        .join('')}
+    </div>
+
+    <div class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+      <h3 class="sdv-subtitle">3 Chu Kỳ Lớn (Period Cycles — Pythagoras Hiện Đại)</h3>
+      <div class="bn-row">
+        ${r.modern.periodCycles
+          .map(
+            (pc) => `<span class="bn-tag">Chu kỳ ${pc.index} (${esc(pc.ageRange)}): Số ${esc(pc.display)}</span>`
+          )
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderCompareTab(r: FullReading) {
+  const el = document.getElementById('tab-panel-compare');
+  if (!el) return;
+
+  el.innerHTML = `
+    <h2 class="sdv-title">Đối Chiếu Khách Quan 3 Trường Phái</h2>
+    <p class="sdv-body-text">
+      ${
+        r.comparison.hasCoreDifference
+          ? 'Hồ sơ của bạn có <strong>sự khác biệt thú vị</strong> giữa các hệ — hoàn toàn bình thường do khác phương pháp cộng và quy tắc số đặc biệt. Xem bảng giải thích bên dưới:'
+          : 'Cả 3 hệ cho ra cùng con số cốt lõi ngày sinh, nhưng vẫn bổ sung những góc nhìn khác biệt ở tên gọi và biểu đồ:'
+      }
+    </p>
+
+    <div class="bn-table-wrap">
+      <table class="bn-table">
+        <thead>
+          <tr>
+            <th>Hạng mục</th>
+            <th>Hệ 1: David Phillips</th>
+            <th>Hệ 2: Pythagoras Hiện Đại</th>
+            <th>Hệ 3: Chaldean (Cheiro)</th>
+            <th>Vì sao có sự khác nhau?</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${r.comparison.diffs
+            .map(
+              (d) => `
+            <tr>
+              <td><strong>${esc(d.topic)}</strong></td>
+              <td>${esc(d.phillips)}</td>
+              <td>${esc(d.modern)}</td>
+              <td>${esc(d.chaldean)}</td>
+              <td>${esc(d.explanation)}</td>
+            </tr>`
+            )
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderPromptsTab(r: FullReading) {
+  const el = document.getElementById('tab-panel-prompts');
+  if (!el) return;
+
+  const prompts = buildAiPrompts(r, userQuestionDraft);
+
+  el.innerHTML = `
+    <h2 class="sdv-title">Xưởng 4 AI Prompts Chuyên Sâu (Đã Khóa Số Liệu Chuẩn)</h2>
+    <p class="sdv-body-text sdv-muted">
+      Mọi chỉ số của 3 hệ đã được điền chính xác kèm lệnh khóa <em>"KHÔNG tự tính lại con số"</em> để ChatGPT / Gemini / Claude không tính nhầm.
+    </p>
+
+    <div class="sdv-field no-print">
+      <label class="sdv-label" for="ai-question-input">Bạn đang có câu hỏi / băn khoăn cụ thể nào không? (Tự động chèn vào cả 4 Prompt)</label>
+      <input
+        id="ai-question-input"
+        type="text"
+        class="sdv-9slice sdv-frame-input sdv-input"
+        placeholder="VD: Năm nay mình có nên chuyển hướng sang công việc sáng tạo độc lập không?"
+        value="${esc(userQuestionDraft)}"
+      />
+    </div>
+
+    <div class="bn-prompt-grid">
+      ${prompts
+        .map(
+          (p) => `
+        <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+          <div>
+            <h3 class="sdv-subtitle">${esc(p.title)}</h3>
+            <p class="sdv-body-text sdv-muted" style="font-size:18px;">${esc(p.subtitle)}</p>
+          </div>
+          <pre class="bn-prompt-pre" data-prompt-body="${p.id}">${esc(p.content)}</pre>
+          <div class="bn-row no-print">
+            <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn" data-copy-prompt="${p.id}">
+              Copy Prompt
+            </button>
+            <a class="sdv-9slice sdv-frame-btn sdv-btn" style="text-decoration:none;" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+            <a class="sdv-9slice sdv-frame-btn sdv-btn" style="text-decoration:none;" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
+            <a class="sdv-9slice sdv-frame-btn sdv-btn" style="text-decoration:none;" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
+          </div>
+        </article>`
+        )
+        .join('')}
+    </div>
+  `;
+
+  const qInput = document.getElementById('ai-question-input') as HTMLInputElement | null;
+  qInput?.addEventListener('input', () => {
+    userQuestionDraft = qInput.value;
+    const updated = buildAiPrompts(r, userQuestionDraft);
+    updated.forEach((p) => {
+      const pre = el.querySelector<HTMLElement>(`[data-prompt-body="${p.id}"]`);
+      if (pre) pre.textContent = p.content;
+    });
+  });
+
+  el.querySelectorAll<HTMLButtonElement>('[data-copy-prompt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.copyPrompt;
+      const pre = el.querySelector<HTMLElement>(`[data-prompt-body="${id}"]`);
+      if (pre?.textContent) copyText(pre.textContent, 'Đã copy AI Prompt vào bộ nhớ tạm!');
+    });
+  });
+}
+
+function renderExportTab(r: FullReading) {
+  const el = document.getElementById('tab-panel-export');
+  if (!el) return;
+
+  el.innerHTML = `
+    <h2 class="sdv-title">Xuất Thẻ Nhân Vật Pixel PNG &amp; Sổ Tay PDF A4</h2>
+    <p class="sdv-body-text sdv-muted">Chạy 100% trên trình duyệt — không tải ảnh hay thông tin của bạn lên bất kỳ server nào.</p>
+
+    <div class="bn-charts-row">
+      <div class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <h3 class="sdv-subtitle">1. Thẻ Nhân Vật RPG Pixel (PNG 1 Chạm)</h3>
+        <div class="bn-row">
+          <button type="button" class="sdv-9slice ${pngRatio === '9:16' ? 'sdv-frame-btn-amber' : 'sdv-frame-btn'} sdv-btn" data-png-ratio="9:16">Story dọc (9:16)</button>
+          <button type="button" class="sdv-9slice ${pngRatio === '1:1' ? 'sdv-frame-btn-amber' : 'sdv-frame-btn'} sdv-btn" data-png-ratio="1:1">Vuông Threads/FB (1:1)</button>
+        </div>
+
+        <label class="sdv-checkbox">
+          <input id="chk-hide-name" type="checkbox" ${pngHideRealName ? 'checked' : ''} />
+          <span class="sdv-9slice sdv-frame-slot sdv-checkbox__box" aria-hidden="true">
+            <span class="sdv-icon sdv-icon--check sdv-checkbox__mark"></span>
+          </span>
+          <span class="sdv-body-text">Ẩn tên thật &amp; ngày sinh (chỉ hiện Biệt danh)</span>
+        </label>
+
+        <div class="bn-row">
+          <button type="button" id="btn-download-png" class="sdv-9slice sdv-frame-btn-amber sdv-btn">
+            Tải Thẻ Khoe PNG
+          </button>
+        </div>
+        <canvas id="png-card-canvas" class="bn-canvas-preview"></canvas>
+      </div>
+
+      <div class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <h3 class="sdv-subtitle">2. Sổ Tay PDF Khổ A4 (0đ Server)</h3>
+        <p class="sdv-body-text">
+          Trình duyệt sẽ mở bản in giấy da sáng tiết kiệm mực, gồm trọn vẹn chỉ số, biểu đồ SVG sắc nét, bảng đối chiếu 3 hệ và 4 AI Prompts.
+        </p>
+        <p class="sdv-body-text sdv-muted">
+          Mẹo: Trong hộp thoại in, chọn đích <strong>"Lưu dưới dạng PDF (Save as PDF)"</strong> để lưu thành tệp PDF chuẩn A4.
+        </p>
+        <div class="bn-row">
+          <button type="button" id="btn-print-pdf" class="sdv-9slice sdv-frame-btn-amber sdv-btn">
+            Xuất Sổ Tay PDF A4
+          </button>
+          <button type="button" id="btn-export-share" class="sdv-9slice sdv-frame-btn sdv-btn">
+            Copy Link Hồ Sơ
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const canvas = document.getElementById('png-card-canvas') as HTMLCanvasElement | null;
+  const redraw = () => {
+    if (!canvas) return;
+    renderPngStatCard(canvas, r, {
+      ratio: pngRatio,
+      hideRealName: pngHideRealName,
+      system: activeSystem,
+    });
+  };
+  redraw();
+
+  el.querySelectorAll<HTMLButtonElement>('[data-png-ratio]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pngRatio = btn.dataset.pngRatio === '1:1' ? '1:1' : '9:16';
+      renderExportTab(r);
+    });
+  });
+
+  const chk = document.getElementById('chk-hide-name') as HTMLInputElement | null;
+  chk?.addEventListener('change', () => {
+    pngHideRealName = chk.checked;
+    redraw();
+  });
+
+  document.getElementById('btn-download-png')?.addEventListener('click', () => {
+    if (!canvas) return;
+    const url = renderPngStatCard(canvas, r, {
+      ratio: pngRatio,
+      hideRealName: pngHideRealName,
+      system: activeSystem,
+    });
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bit-numerology-${activeSystem}-${pngRatio.replace(':', 'x')}.png`;
+    a.click();
+    showToast('Đã tải Thẻ Nhân Vật Pixel PNG về máy!');
+  });
+
+  document.getElementById('btn-print-pdf')?.addEventListener('click', () => {
+    window.print();
+  });
+
+  document.getElementById('btn-export-share')?.addEventListener('click', () => {
+    const link = buildShareUrl({
+      system: activeSystem,
+      input: {
+        familyMiddleName: r.input.familyMiddleName,
+        givenName: r.input.givenName,
+        nickname: r.input.nickname,
+        birthDate: r.input.birthDate,
+        yRule: r.input.yRule,
+      },
+    });
+    copyText(link, 'Đã copy đường dẫn chia sẻ hồ sơ!');
+  });
+}
+
+function renderAllTabs(r: FullReading) {
+  traceRegistry = new Map();
+  const banner = document.getElementById('active-profile-banner');
+  if (banner) {
+    banner.textContent = `${SYSTEM_LABELS[activeSystem]} • ${r.input.fullBirthName} (${r.input.birthDate.split('-').reverse().join('/')})`;
+  }
+  const printTitle = document.getElementById('print-header-title');
+  const printMeta = document.getElementById('print-header-meta');
+  if (printTitle) printTitle.textContent = `Sổ Tay Thần Số Học — ${r.input.fullBirthName}`;
+  if (printMeta) {
+    printMeta.textContent = `Ngày sinh: ${r.input.birthDate.split('-').reverse().join('/')} | Hệ đang xem: ${SYSTEM_LABELS[activeSystem]} | ${SITE_CONFIG.siteUrl}`;
+  }
+
+  renderOverviewTab(r);
+  renderChartsTab(r);
+  renderCyclesTab(r);
+  renderCompareTab(r);
+  renderPromptsTab(r);
+  renderExportTab(r);
+}
+
+function renderSaveSlots() {
+  const bar = document.getElementById('save-slots-bar');
+  if (!bar) return;
+  const slots = loadSaveSlots();
+  if (!slots.length) {
+    bar.innerHTML = `<span class="sdv-body-text sdv-muted" style="font-size:18px;">Chưa có Save Slot nào — bấm "Lưu Save Slot" để lưu nhanh hồ sơ của bạn hoặc người thân.</span>`;
+    return;
+  }
+
+  bar.innerHTML = slots
+    .map(
+      (s, i) => `
+    <span class="bn-save-chip">
+      <button type="button" class="bn-save-chip__load" data-load-slot="${esc(s.id)}">
+        Slot ${i + 1}: ${esc(s.label)}
+      </button>
+      <button type="button" class="bn-save-chip__del" data-del-slot="${esc(s.id)}" aria-label="Xóa slot ${esc(s.label)}">×</button>
+    </span>`
+    )
+    .join('');
+
+  bar.querySelectorAll<HTMLButtonElement>('[data-load-slot]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slot = loadSaveSlots().find((x) => x.id === btn.dataset.loadSlot);
+      if (!slot) return;
+      (document.getElementById('inp-family') as HTMLInputElement).value = slot.input.familyMiddleName;
+      (document.getElementById('inp-given') as HTMLInputElement).value = slot.input.givenName;
+      (document.getElementById('inp-nick') as HTMLInputElement).value = slot.input.nickname ?? '';
+      (document.getElementById('inp-dob') as HTMLInputElement).value = slot.input.birthDate;
+      (document.getElementById('inp-yrule') as HTMLSelectElement).value = slot.input.yRule ?? 'decoz';
+      setActiveSystem(slot.system, true);
+      runCalculation();
+      showToast(`Đã mở Save Slot "${slot.label}"!`);
+    });
+  });
+
+  bar.querySelectorAll<HTMLButtonElement>('[data-del-slot]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!btn.dataset.delSlot) return;
+      deleteSaveSlot(btn.dataset.delSlot);
+      renderSaveSlots();
+      showToast('Đã xóa Save Slot.');
+    });
+  });
+}
+
+function readFormInput() {
+  const familyMiddleName = (document.getElementById('inp-family') as HTMLInputElement).value.trim();
+  const givenName = (document.getElementById('inp-given') as HTMLInputElement).value.trim();
+  const nickname = (document.getElementById('inp-nick') as HTMLInputElement).value.trim();
+  const birthDate = (document.getElementById('inp-dob') as HTMLInputElement).value.trim();
+  const yRule = ((document.getElementById('inp-yrule') as HTMLSelectElement).value as YRuleMode) || 'decoz';
+  return { familyMiddleName, givenName, nickname, birthDate, yRule };
+}
+
+function runCalculation() {
+  const errEl = document.getElementById('form-error');
+  const resultsEl = document.getElementById('results-section');
+  try {
+    const input = readFormInput();
+    currentReading = computeFullReading(input);
+    if (errEl) errEl.hidden = true;
+    if (resultsEl) resultsEl.hidden = false;
+    setActiveSystem(activeSystem, false);
+  } catch (err) {
+    if (errEl) {
+      errEl.textContent = err instanceof Error ? err.message : 'Dữ liệu nhập chưa hợp lệ.';
+      errEl.hidden = false;
+    }
+  }
+}
+
+function initDonatePopup() {
+  const cfg = SITE_CONFIG.donate;
+  const labelEl = document.getElementById('donate-btn-label');
+  const titleEl = document.getElementById('donate-modal-title');
+  const msgEl = document.getElementById('donate-message');
+  const listEl = document.getElementById('donate-commitments');
+  const imgEl = document.getElementById('donate-qr-img') as HTMLImageElement | null;
+  const infoEl = document.getElementById('donate-bank-info');
+  const dlLink = document.getElementById('donate-download-link') as HTMLAnchorElement | null;
+  const copyBtn = document.getElementById('donate-copy-stk');
+
+  if (labelEl) labelEl.textContent = cfg.buttonLabel;
+  if (titleEl) titleEl.textContent = cfg.title;
+  if (msgEl) msgEl.textContent = cfg.message;
+  if (listEl) listEl.innerHTML = cfg.commitments.map((c) => `<li>${esc(c)}</li>`).join('');
+  if (imgEl) imgEl.src = cfg.qrImagePath;
+  if (dlLink) {
+    dlLink.href = cfg.qrImagePath;
+    dlLink.download = cfg.qrDownloadFilename;
+  }
+  if (infoEl) {
+    infoEl.innerHTML = `<strong>${esc(cfg.bankName)}</strong><br/>STK: <strong>${esc(cfg.accountNumber)}</strong> • Chủ TK: <strong>${esc(cfg.accountHolder)}</strong><br/><span class="sdv-muted">Nội dung: ${esc(cfg.transferNote)}</span>`;
+  }
+  copyBtn?.addEventListener('click', () => {
+    copyText(cfg.accountNumber, `Đã copy số tài khoản ${cfg.accountNumber}!`);
+  });
+}
+
+function boot() {
+  initSdvTabs();
+  initSdvButtons();
+  initSdvModals();
+  initDonatePopup();
+
+  const todayChip = document.getElementById('today-chip');
+  if (todayChip) {
+    const [y, m, d] = todayIsoDate().split('-');
+    todayChip.textContent = `Hôm nay: ${d}/${m}/${y}`;
+  }
+
+  // Theme buttons
+  document.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const th = (btn.dataset.setTheme as ThemeMode) || 'day';
+      setTheme(th);
+    });
+  });
+
+  // System selector cards & quick switcher buttons
+  document.querySelectorAll<HTMLButtonElement>('[data-pick-system], [data-switch-system]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sys = (btn.dataset.pickSystem || btn.dataset.switchSystem) as NumerologySystem;
+      setActiveSystem(sys, true);
+    });
+  });
+
+  // Delegated "Soi phép tính" button listener
+  document.addEventListener('click', (e) => {
+    const target = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-open-trace]');
+    if (target?.dataset.openTrace) {
+      openTraceModal(target.dataset.openTrace);
+    }
+  });
+
+  // Form submit
+  document.getElementById('reading-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    runCalculation();
+    document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Save Slot button
+  document.getElementById('btn-save-slot')?.addEventListener('click', () => {
+    try {
+      const input = readFormInput();
+      computeFullReading(input);
+      const label = input.nickname ? `${input.nickname} (${input.givenName})` : `${input.familyMiddleName} ${input.givenName}`;
+      const res = upsertSaveSlot(label, activeSystem, input);
+      renderSaveSlots();
+      showToast(res.error ?? `Đã lưu Save Slot "${label}"!`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Vui lòng kiểm tra lại thông tin trước khi lưu.');
+    }
+  });
+
+  // Share URL button
+  document.getElementById('btn-copy-link')?.addEventListener('click', () => {
+    try {
+      const input = readFormInput();
+      computeFullReading(input);
+      const link = buildShareUrl({ system: activeSystem, input });
+      copyText(link, 'Đã copy Link chia sẻ (không cần lưu database)!');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Vui lòng nhập đầy đủ thông tin trước.');
+    }
+  });
+
+  // Load shared URL state if present; otherwise auto-calculate initial sample profile!
+  const shared = parseShareUrl();
+  if (shared) {
+    (document.getElementById('inp-family') as HTMLInputElement).value = shared.input.familyMiddleName;
+    (document.getElementById('inp-given') as HTMLInputElement).value = shared.input.givenName;
+    (document.getElementById('inp-nick') as HTMLInputElement).value = shared.input.nickname ?? '';
+    (document.getElementById('inp-dob') as HTMLInputElement).value = shared.input.birthDate;
+    (document.getElementById('inp-yrule') as HTMLSelectElement).value = shared.input.yRule ?? 'decoz';
+    activeSystem = shared.system;
+  }
+
+  renderSaveSlots();
+  setTheme(SYSTEM_DEFAULT_THEME[activeSystem]);
+  runCalculation();
+}
+
+boot();

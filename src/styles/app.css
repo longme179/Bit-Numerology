@@ -1,0 +1,492 @@
+/* ==========================================================================
+   Bit-Numerology — Application Layout & Domain Components
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.bn-app {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--sdv-space-3) var(--sdv-space-4) calc(var(--sdv-space-6) + 32px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sdv-space-3);
+}
+
+/* Top Navigation Bar */
+.bn-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sdv-space-2);
+}
+
+.bn-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sdv-space-2);
+}
+
+.bn-brand__name {
+  margin: 0;
+  font-family: var(--sdv-font-display);
+  font-weight: 700;
+  font-size: var(--sdv-text-xl);
+  color: var(--bn-header-tint);
+  text-shadow: 2px 2px 0 var(--sdv-wood-outline-deep);
+  letter-spacing: 0.02em;
+}
+
+.bn-topbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sdv-space-1);
+}
+
+/* Privacy commitment strip */
+.bn-privacy-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sdv-space-2);
+  padding: var(--sdv-space-1) var(--sdv-space-3);
+  font-family: var(--sdv-font-ui);
+  font-size: var(--sdv-text-xs);
+  color: var(--sdv-text-strong);
+}
+
+/* System Selector Cards (3 Schools) */
+.bn-system-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sdv-space-2);
+}
+
+.bn-sys-card {
+  text-align: left;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sdv-space-1);
+  padding: var(--sdv-space-2);
+  transition: transform var(--sdv-transition-instant);
+}
+
+.bn-sys-card.is-selected {
+  outline: var(--sdv-px) solid var(--sdv-gold-bright);
+  outline-offset: var(--sdv-px);
+}
+
+.bn-sys-card__badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 8px;
+  background: var(--sdv-wood-shadow);
+  color: var(--sdv-text-on-wood);
+  font-family: var(--sdv-font-micro);
+  font-size: var(--sdv-text-xs);
+}
+
+.bn-sys-card.is-selected .bn-sys-card__badge {
+  background: var(--sdv-energy-mid);
+}
+
+.bn-sys-card__title {
+  margin: 0;
+  font-family: var(--sdv-font-display);
+  font-weight: 700;
+  font-size: var(--sdv-text-lg);
+  line-height: 1.15;
+  color: var(--sdv-text-strong);
+}
+
+.bn-sys-card__desc {
+  margin: 0;
+  font-family: var(--sdv-font-body);
+  font-size: 19px;
+  line-height: 1.3;
+  color: var(--sdv-text-primary);
+}
+
+/* Form Layout */
+.bn-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sdv-space-2);
+}
+
+.bn-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sdv-space-2);
+  margin-top: var(--sdv-space-2);
+}
+
+.bn-error {
+  margin-top: var(--sdv-space-2);
+  padding: var(--sdv-space-1) var(--sdv-space-2);
+  background: var(--sdv-danger);
+  color: #FFFFFF;
+  font-family: var(--sdv-font-ui);
+  font-size: var(--sdv-text-sm);
+}
+
+/* RPG Save Slots Strip */
+.bn-slots-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sdv-space-1);
+  align-items: center;
+}
+
+.bn-save-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--sdv-parchment-letter);
+  border: 2px solid var(--sdv-wood-outline);
+  font-family: var(--sdv-font-ui);
+  font-size: var(--sdv-text-xs);
+  color: var(--sdv-text-strong);
+}
+
+.bn-save-chip__load {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.bn-save-chip__del {
+  border: 0;
+  background: var(--sdv-danger);
+  color: #FFF;
+  font-family: var(--sdv-font-micro);
+  font-size: 11px;
+  padding: 1px 5px;
+  line-height: 1.2;
+}
+
+/* Hero Summary Banner inside Results */
+.bn-hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sdv-space-3);
+  align-items: center;
+}
+
+.bn-hero__crest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
+  padding: var(--sdv-space-2);
+  text-align: center;
+}
+
+.bn-hero__number {
+  font-family: var(--sdv-font-display);
+  font-weight: 700;
+  font-size: 52px;
+  line-height: 1;
+  color: var(--sdv-text-strong);
+  text-shadow: var(--sdv-text-shadow-md);
+}
+
+.bn-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sdv-space-1);
+  margin: var(--sdv-space-1) 0;
+}
+
+.bn-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  background: var(--sdv-wood-bright);
+  border: 2px solid var(--sdv-wood-outline-deep);
+  font-family: var(--sdv-font-ui);
+  font-size: var(--sdv-text-xs);
+  color: var(--sdv-text-strong);
+}
+
+.bn-tag--fortunate { background: var(--sdv-energy-glow); }
+.bn-tag--caution { background: var(--sdv-danger); color: #FFFFFF; }
+.bn-tag--transform { background: var(--sdv-water-light); }
+.bn-tag--neutral { background: var(--sdv-parchment-sunken); }
+
+/* Metric Cards Grid */
+.bn-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--sdv-space-2);
+}
+
+.bn-metric-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sdv-space-1);
+  padding: var(--sdv-space-2);
+}
+
+.bn-metric-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bn-metric-card__label {
+  font-family: var(--sdv-font-ui);
+  font-size: var(--sdv-text-xs);
+  color: var(--sdv-text-label);
+}
+
+.bn-metric-card__val {
+  font-family: var(--sdv-font-display);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1;
+  color: var(--sdv-text-strong);
+  text-shadow: var(--sdv-text-shadow-sm);
+}
+
+.bn-metric-card__desc {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.35;
+  color: var(--sdv-text-primary);
+}
+
+.bn-trace-btn {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border: 2px solid var(--sdv-wood-outline);
+  background: var(--sdv-parchment-highlight);
+  font-family: var(--sdv-font-micro);
+  font-size: 12px;
+  color: var(--sdv-text-strong);
+}
+
+.bn-trace-btn:hover {
+  background: var(--sdv-wood-glint);
+}
+
+/* Charts & Grids */
+.bn-charts-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--sdv-space-3);
+  align-items: start;
+}
+
+.bn-chart-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sdv-space-1);
+  padding: var(--sdv-space-2);
+}
+
+.chart-svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart-svg--wide {
+  width: 100%;
+  max-width: 460px;
+}
+
+/* Comparison Table */
+.bn-table-wrap {
+  overflow-x: auto;
+}
+
+.bn-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 20px;
+}
+
+.bn-table th,
+.bn-table td {
+  border: 2px solid var(--sdv-wood-outline);
+  padding: var(--sdv-space-1) var(--sdv-space-2);
+  text-align: left;
+  vertical-align: top;
+}
+
+.bn-table th {
+  background: var(--sdv-wood-shadow);
+  color: var(--sdv-text-on-wood);
+  font-family: var(--sdv-font-ui);
+  font-size: var(--sdv-text-xs);
+}
+
+.bn-table td {
+  background: var(--sdv-parchment-letter);
+}
+
+/* AI Prompt Cards */
+.bn-prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--sdv-space-2);
+}
+
+.bn-prompt-pre {
+  margin: var(--sdv-space-1) 0;
+  padding: var(--sdv-space-2);
+  max-height: 210px;
+  overflow: auto;
+  background: var(--sdv-parchment-highlight);
+  border: 2px solid var(--sdv-wood-outline);
+  font-family: var(--sdv-font-body);
+  font-size: 18px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--sdv-text-strong);
+}
+
+/* PNG Canvas Preview */
+.bn-canvas-preview {
+  max-width: 100%;
+  max-height: 540px;
+  height: auto;
+  display: block;
+  margin: var(--sdv-space-2) auto 0;
+  border: 3px solid var(--sdv-wood-outline-deep);
+  image-rendering: pixelated;
+}
+
+/* Letter Trace Chips (Highlighting Y vowel vs consonant!) */
+.bn-letter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--sdv-space-1) 0;
+}
+
+.bn-letter-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 34px;
+  padding: 3px 6px;
+  border: 2px solid var(--sdv-wood-outline-deep);
+  background: var(--sdv-parchment-letter);
+  font-family: var(--sdv-font-micro);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.bn-letter-chip.is-vowel {
+  background: var(--sdv-energy-glow);
+}
+
+.bn-letter-chip.is-y {
+  outline: 2px solid var(--sdv-danger);
+  outline-offset: 1px;
+}
+
+/* Floating Corner Donate Button */
+.bn-floating-donate {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--sdv-z-hud);
+}
+
+/* QR Donate Image */
+.bn-qr-img {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  image-rendering: pixelated;
+  border: 3px solid var(--sdv-wood-outline-deep);
+}
+
+/* Toast Notification */
+.bn-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 90;
+  padding: var(--sdv-space-1) var(--sdv-space-3);
+  background: var(--sdv-wood-outline-deep);
+  color: var(--sdv-text-on-wood);
+  border: 3px solid var(--sdv-wood-glint);
+  font-family: var(--sdv-font-ui);
+  font-size: var(--sdv-text-sm);
+}
+
+.bn-toast[hidden] {
+  display: none;
+}
+
+/* Utility Flex */
+.bn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sdv-space-2);
+}
+
+.bn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sdv-space-2);
+}
+
+/* Reading Switcher Quick Bar */
+.bn-quick-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sdv-space-2);
+  padding: var(--sdv-space-2);
+}
+
+/* Print-only summary section stays hidden on screen */
+.bn-print-only {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .bn-app {
+    padding: var(--sdv-space-2) var(--sdv-space-2) 84px;
+  }
+  .bn-system-grid,
+  .bn-form-grid,
+  .bn-hero {
+    grid-template-columns: 1fr;
+  }
+  .bn-floating-donate {
+    right: 10px;
+    bottom: 10px;
+  }
+}

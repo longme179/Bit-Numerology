@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Bit-Numerology — Client-Side A4 Print / PDF Export Stylesheet
+   Light parchment ink-saving print layout with crisp SVG charts + AI Prompts
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body,
+  .sdv-root {
+    background: #FFFDF7 !important;
+    background-image: none !important;
+    color: #2B1312 !important;
+    font-size: 14pt !important;
+  }
+
+  .no-print,
+  .bn-topbar__actions,
+  .bn-floating-donate,
+  .bn-toast,
+  .sdv-tabs__list,
+  .sdv-modal-backdrop,
+  .bn-trace-btn,
+  .bn-quick-switch,
+  #input-section,
+  #tab-panel-export {
+    display: none !important;
+  }
+
+  .bn-app {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  /* Reveal core reading tabs sequentially in A4 booklet */
+  .sdv-tabpanel[hidden] {
+    display: block !important;
+  }
+
+  #tab-panel-export[hidden],
+  #tab-panel-export {
+    display: none !important;
+  }
+
+  .sdv-9slice,
+  .sdv-panel,
+  .sdv-card {
+    border-image: none !important;
+    border: 2px solid #5B2B2A !important;
+    background: #FFF9EC !important;
+    filter: none !important;
+    box-shadow: none !important;
+    padding: 10px !important;
+    margin-bottom: 10px !important;
+    break-inside: avoid;
+  }
+
+  .bn-print-only {
+    display: block !important;
+  }
+
+  .bn-prompt-pre {
+    max-height: none !important;
+    overflow: visible !important;
+    font-size: 11pt !important;
+  }
+
+  .bn-brand__name {
+    color: #44121C !important;
+    text-shadow: none !important;
+  }
+}
