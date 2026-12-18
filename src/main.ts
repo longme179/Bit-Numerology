@@ -23,6 +23,7 @@ import {
 import { SITE_CONFIG } from './config/site-config';
 import { getChaldeanCompound } from './content/chaldean-compounds';
 import { buildAiPrompts } from './content/prompts';
+import { SCIENCE_SOURCES, TIPI_ITEMS } from './content/science-sources';
 import {
   CHALLENGE_CONTENT,
   getArchetype,
@@ -32,12 +33,14 @@ import {
 } from './content/shared-numbers';
 import {
   computeFullReading,
+  scoreTipiBigFive,
   todayIsoDate,
   type FullReading,
   type NumberMetric,
   type NumerologySystem,
   type StepTrace,
   type ThemeMode,
+  type TipiBigFiveResult,
   type YRuleMode,
 } from './engines';
 import { initAmbientCanvas, type AmbientCanvasController } from './ui/ambient-canvas';
@@ -71,6 +74,9 @@ let datePicker: PixelDatePickerHandle | null = null;
 let ambientCanvas: AmbientCanvasController | null = null;
 let pointerParticles: PointerParticlesController | null = null;
 let audioEngine: CozyAudioController | null = null;
+let tipiAnswers: number[] = Array(10).fill(4);
+let tipiResult: TipiBigFiveResult | null = null;
+let tipiExpanded = false;
 
 function esc(str: string): string {
   return str
@@ -670,11 +676,242 @@ function renderCompareTab(r: FullReading) {
   `;
 }
 
+function renderScienceTab(r: FullReading) {
+  const el = document.getElementById('tab-panel-science');
+  if (!el) return;
+
+  const { science } = r;
+  const coreNum =
+    activeSystem === 'phillips'
+      ? r.phillips.rulingNumber
+      : activeSystem === 'modern'
+        ? r.modern.lifePath
+        : r.chaldean.destinyNumber;
+  const coreArch = getArchetype(coreNum.value);
+
+  const tipiBarsHtml = tipiResult
+    ? `
+      <div class="bn-stack bn-tipi-results">
+        <div class="sdv-9slice sdv-frame-slot sdv-card bn-stack" style="background: var(--sdv-parchment-letter);">
+          <h4 class="sdv-subtitle">Kết Quả Big Five (OCEAN) Thực Chứng vs. Con Số Cốt Lõi (${esc(coreNum.display)} — ${esc(coreArch.title)})</h4>
+          <p class="sdv-body-text sdv-muted" style="font-size:18px;">
+            Hãy tự đối chiếu 5 thanh tâm lý bạn vừa tự đánh giá với 3 từ khóa của số ${esc(coreNum.display)} (<strong>${esc(coreArch.keywords.join(', '))}</strong>) — điểm trùng khớp là gợi ý tốt, điểm khác biệt cho thấy con người thật của bạn phong phú hơn bất kỳ con số nào!
+          </p>
+          ${tipiResult.traits
+            .map((t) => {
+              const fillCls = t.pct >= 65 ? 'sdv-bar-fill--green' : t.pct >= 35 ? 'sdv-bar-fill--gold' : 'sdv-bar-fill--red';
+              return `
+                <div class="sdv-progress">
+                  <div class="sdv-progress__header">
+                    <span><strong>${esc(t.code)}</strong> • ${esc(t.labelVi)}</span>
+                    <span>${t.score.toFixed(1)} / 7 (${esc(t.levelVi)})</span>
+                  </div>
+                  <div class="sdv-9slice sdv-frame-bar sdv-progress__track" role="progressbar" aria-valuenow="${t.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t.labelVi)}">
+                    <div class="sdv-bar-fill ${fillCls} sdv-progress__fill" data-empty="${t.pct === 0}" style="width: ${t.pct}%;"></div>
+                  </div>
+                  <p class="sdv-body-text sdv-muted" style="font-size:18px;">${esc(t.summaryVi)}</p>
+                </div>
+              `;
+            })
+            .join('')}
+          <p class="bn-science-cite">Nguồn thang đo: ${esc(tipiResult.citation)} • Đã tự động đồng bộ vào Tab Xưởng AI Prompt.</p>
+        </div>
+      </div>
+    `
+    : '';
+
+  const tipiFormHtml = tipiExpanded
+    ? `
+      <div class="bn-stack bn-tipi-form">
+        <p class="sdv-body-text sdv-muted" style="font-size:18px;">
+          Đánh giá mức độ đúng với bản thân bạn hiện tại: <strong>1</strong> = Hoàn toàn không đúng · <strong>4</strong> = Trung lập · <strong>7</strong> = Hoàn toàn đúng. (100% chạy trên máy bạn, không gửi dữ liệu đi đâu.)
+        </p>
+        <div class="bn-tipi-grid">
+          ${TIPI_ITEMS.map(
+            (item, idx) => `
+            <div class="bn-tipi-item">
+              <div class="bn-tipi-item__label">
+                <strong>${item.index}.</strong> Tôi tự thấy mình là người: <strong>${esc(item.labelVi)}</strong>
+              </div>
+              <div class="bn-tipi-scale" role="radiogroup" aria-label="Câu ${item.index}">
+                ${[1, 2, 3, 4, 5, 6, 7]
+                  .map(
+                    (score) => `
+                  <button
+                    type="button"
+                    class="bn-tipi-btn ${tipiAnswers[idx] === score ? 'is-selected' : ''}"
+                    data-tipi-idx="${idx}"
+                    data-tipi-val="${score}"
+                    aria-pressed="${tipiAnswers[idx] === score}"
+                  >${score}</button>`
+                  )
+                  .join('')}
+              </div>
+            </div>`
+          ).join('')}
+        </div>
+        <div class="bn-row">
+          <button type="button" id="btn-score-tipi" class="sdv-9slice sdv-frame-btn-amber sdv-btn" data-sdv-sound="select">
+            Chấm Điểm Big Five (OCEAN)
+          </button>
+          <button type="button" id="btn-reset-tipi" class="sdv-9slice sdv-frame-btn sdv-btn">
+            Đặt lại
+          </button>
+        </div>
+      </div>
+    `
+    : '';
+
+  el.innerHTML = `
+    <h2 class="sdv-title">Góc Nhìn Khoa Học Thực Chứng (Tách Biệt Với Thần Số Học)</h2>
+
+    <div class="sdv-9slice sdv-frame-parchment sdv-card bn-science-banner bn-stack">
+      <h3 class="sdv-subtitle">Vì Sao Cần Đọc Thần Số Học Với Tư Duy Tỉnh Táo?</h3>
+      <p class="sdv-body-text">
+        Các kiểm định thống kê quy mô lớn (<strong>Hartmann, Reuter &amp; Nyborg, 2006</strong> trên <code>N &gt; 15.000</code>; <strong>Genovese, 2017</strong>) cho thấy <strong>phép cộng ngày sinh không dự đoán được tính cách hay IQ</strong>. Cảm giác "đọc thấy trúng phóc" thường bắt nguồn từ <strong>Hiệu ứng Forer / Barnum (1949)</strong> — nơi các mô tả tích cực mang tính phổ quát được người đọc chấm đúng trung bình <strong>4,26/5</strong>.
+      </p>
+      <p class="sdv-body-text sdv-muted">
+        Dưới đây là <strong>4 phân tích thực chứng có thật</strong> từ chính Ngày sinh, Độ tuổi và Âm vị Tên của bạn — mỗi thẻ đều ghi rõ <em>nguồn nghiên cứu có phản biện</em> và <em>giới hạn tác động</em> (xu hướng thống kê nhẹ ở mức quần thể, không phải định mệnh).
+      </p>
+    </div>
+
+    <div class="bn-charts-row">
+      <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <span class="bn-tag bn-tag--fortunate">1 • GIÁO DỤC &amp; PHÁT TRIỂN</span>
+        <h3 class="sdv-subtitle">${esc(science.relativeAge.quarterLabelVi)}</h3>
+        <p class="sdv-body-text">${esc(science.relativeAge.summaryVi)}</p>
+        <p class="sdv-body-text"><strong>Gợi ý thực tế:</strong> ${esc(science.relativeAge.adviceVi)}</p>
+        <p class="bn-science-cite">Độ lớn tác động: ${esc(science.relativeAge.effectStrength)} • Nguồn: ${esc(science.relativeAge.citation)}</p>
+      </article>
+
+      <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <span class="bn-tag bn-tag--transform">2 • ĐỒNG HỒ SINH HỌC</span>
+        <h3 class="sdv-subtitle">${esc(science.chronotype.seasonVi)}</h3>
+        <p class="sdv-body-text"><strong>Xu hướng thống kê nhẹ:</strong> ${esc(science.chronotype.chronotypeLeanVi)}</p>
+        <p class="sdv-body-text">${esc(science.chronotype.summaryVi)}</p>
+        <p class="sdv-body-text sdv-muted" style="font-size:18px;">${esc(science.chronotype.caveatVi)}</p>
+        <p class="bn-science-cite">Nguồn: ${esc(science.chronotype.citation)}</p>
+      </article>
+
+      <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <span class="bn-tag bn-tag--neutral">3 • NGỮ ÂM TÊN GỌI (BOUBA–KIKI)</span>
+        <h3 class="sdv-subtitle">${esc(science.phonetics.profileLabelVi)}</h3>
+        <div class="sdv-progress">
+          <div class="sdv-progress__header">
+            <span>Âm vang mềm (${science.phonetics.softPct}%)</span>
+            <span>Âm tắc sắc (${100 - science.phonetics.softPct}%)</span>
+          </div>
+          <div class="sdv-9slice sdv-frame-bar sdv-progress__track" aria-hidden="true">
+            <div class="sdv-bar-fill sdv-bar-fill--gold sdv-progress__fill" data-empty="${science.phonetics.softPct === 0}" style="width: ${science.phonetics.softPct}%;"></div>
+          </div>
+        </div>
+        <p class="sdv-body-text">${esc(science.phonetics.impressionVi)}</p>
+        <p class="sdv-body-text sdv-muted" style="font-size:18px;">${esc(science.phonetics.caveatVi)}</p>
+        <p class="bn-science-cite">Nguồn: ${esc(science.phonetics.citation)}</p>
+      </article>
+
+      <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack">
+        <span class="bn-tag bn-tag--fortunate">4 • TÂM LÝ PHÁT TRIỂN (${science.lifeStage.age} TUỔI)</span>
+        <h3 class="sdv-subtitle">${esc(science.lifeStage.stageTitleVi)}</h3>
+        <p class="sdv-body-text">${esc(science.lifeStage.focusVi)}</p>
+        <div class="bn-stack" style="gap: 4px;">
+          <strong class="sdv-label">Câu hỏi tự sự (Narrative Identity — McAdams, 2001):</strong>
+          ${science.lifeStage.narrativePromptsVi.map((q) => `<p class="sdv-body-text" style="margin:0;">• ${esc(q)}</p>`).join('')}
+        </div>
+        <p class="bn-science-cite">Khung lý thuyết: ${esc(science.lifeStage.frameworkVi)} • ${esc(science.lifeStage.citation)}</p>
+      </article>
+    </div>
+
+    <article class="sdv-9slice sdv-frame-parchment sdv-card bn-stack no-print">
+      <div class="bn-metric-card__top" style="flex-wrap: wrap;">
+        <div>
+          <span class="bn-tag bn-tag--transform">5 • TỰ KIỂM CHỨNG THỰC NGHIỆM (TÙY CHỌN)</span>
+          <h3 class="sdv-subtitle" style="margin-top: 6px;">Mini-Test Big Five 10 Câu (TIPI — Gosling et al., 2003)</h3>
+        </div>
+        <button type="button" id="btn-toggle-tipi" class="sdv-9slice ${tipiExpanded ? 'sdv-frame-btn' : 'sdv-frame-btn-amber'} sdv-btn">
+          ${tipiExpanded ? 'Thu gọn 10 câu hỏi' : tipiResult ? 'Chỉnh sửa câu trả lời' : 'Mở 10 câu tự chấm nhanh (~1 phút)'}
+        </button>
+      </div>
+      <p class="sdv-body-text sdv-muted">
+        Khác với Thần số học (đọc biểu tượng từ ngày sinh), <strong>Big Five (OCEAN)</strong> là mô hình đo nhân cách được giới tâm lý học kiểm chứng mạnh nhất. Làm nhanh 10 câu để đối chiếu trực tiếp với Con Số Chủ Đạo của bạn và chèn vào Xưởng AI Prompt!
+      </p>
+      ${tipiFormHtml}
+      ${tipiBarsHtml}
+    </article>
+
+    <details class="sdv-9slice sdv-frame-parchment sdv-card bn-science-sources">
+      <summary class="sdv-subtitle" style="cursor: var(--sdv-cursor-pointer);">
+        Danh Mục ${SCIENCE_SOURCES.length} Công Trình Khoa Học &amp; Phản Biện Đã Trích Dẫn (Bấm để xem chi tiết)
+      </summary>
+      <div class="bn-table-wrap" style="margin-top: 12px;">
+        <table class="bn-table">
+          <thead>
+            <tr>
+              <th>Nhóm</th>
+              <th>Công trình &amp; Tạp chí</th>
+              <th>Phát hiện chính</th>
+              <th>Giới hạn / Phản biện</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${SCIENCE_SOURCES.map(
+              (s) => `
+              <tr>
+                <td><strong>${esc(s.groupLabelVi)}</strong></td>
+                <td><strong>${esc(s.topicVi)}</strong><br/><span class="sdv-muted">${esc(s.citation)}</span></td>
+                <td>${esc(s.findingVi)}</td>
+                <td>${esc(s.limitVi)}</td>
+              </tr>`
+            ).join('')}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  `;
+
+  document.getElementById('btn-toggle-tipi')?.addEventListener('click', () => {
+    tipiExpanded = !tipiExpanded;
+    renderScienceTab(r);
+  });
+
+  el.querySelectorAll<HTMLButtonElement>('[data-tipi-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.tipiIdx);
+      const val = Number(btn.dataset.tipiVal);
+      if (Number.isInteger(idx) && idx >= 0 && idx < 10 && val >= 1 && val <= 7) {
+        tipiAnswers[idx] = val;
+        audioEngine?.playSfx('click');
+        el.querySelectorAll<HTMLButtonElement>(`[data-tipi-idx="${idx}"]`).forEach((sib) => {
+          const sel = Number(sib.dataset.tipiVal) === val;
+          sib.classList.toggle('is-selected', sel);
+          sib.setAttribute('aria-pressed', String(sel));
+        });
+      }
+    });
+  });
+
+  document.getElementById('btn-score-tipi')?.addEventListener('click', () => {
+    tipiResult = scoreTipiBigFive(tipiAnswers);
+    tipiExpanded = false;
+    renderScienceTab(r);
+    renderPromptsTab(r);
+    showToast('Đã chấm điểm Big Five (OCEAN) & đồng bộ vào Xưởng AI Prompt!');
+  });
+
+  document.getElementById('btn-reset-tipi')?.addEventListener('click', () => {
+    tipiAnswers = Array(10).fill(4);
+    tipiResult = null;
+    renderScienceTab(r);
+    renderPromptsTab(r);
+    showToast('Đã đặt lại bài tự chấm Big Five.');
+  });
+}
+
 function renderPromptsTab(r: FullReading) {
   const el = document.getElementById('tab-panel-prompts');
   if (!el) return;
 
-  const prompts = buildAiPrompts(r, userQuestionDraft);
+  const prompts = buildAiPrompts(r, userQuestionDraft, tipiResult);
 
   el.innerHTML = `
     <h2 class="sdv-title">Xưởng 4 AI Prompts Chuyên Sâu (Đã Khóa Số Liệu Chuẩn)</h2>
@@ -720,7 +957,7 @@ function renderPromptsTab(r: FullReading) {
   const qInput = document.getElementById('ai-question-input') as HTMLInputElement | null;
   qInput?.addEventListener('input', () => {
     userQuestionDraft = qInput.value;
-    const updated = buildAiPrompts(r, userQuestionDraft);
+    const updated = buildAiPrompts(r, userQuestionDraft, tipiResult);
     updated.forEach((p) => {
       const pre = el.querySelector<HTMLElement>(`[data-prompt-body="${p.id}"]`);
       if (pre) pre.textContent = p.content;
@@ -865,6 +1102,7 @@ function renderAllTabs(r: FullReading) {
   renderChartsTab(r);
   renderCyclesTab(r);
   renderCompareTab(r);
+  renderScienceTab(r);
   renderPromptsTab(r);
   renderExportTab(r);
 }
@@ -930,9 +1168,17 @@ function readFormInput() {
 function runCalculation(): boolean {
   const errEl = document.getElementById('form-error');
   const resultsEl = document.getElementById('results-section');
+  const prevProfileKey = currentReading
+    ? `${currentReading.input.fullBirthName}|${currentReading.input.birthDate}`
+    : null;
   try {
     const input = readFormInput();
     currentReading = computeFullReading(input);
+    const nextProfileKey = `${currentReading.input.fullBirthName}|${currentReading.input.birthDate}`;
+    if (prevProfileKey && prevProfileKey !== nextProfileKey) {
+      tipiResult = null;
+      tipiExpanded = false;
+    }
     if (errEl) errEl.hidden = true;
     if (resultsEl) resultsEl.hidden = false;
     setActiveSystem(activeSystem, false);

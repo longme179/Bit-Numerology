@@ -3,6 +3,7 @@ import { compareSystems } from './compare';
 import { calculateModern } from './modern';
 import { normalizeVietnamese, todayIsoDate } from './normalizer';
 import { calculatePhillips } from './phillips';
+import { calculateScienceLens } from './science-lens';
 import type { BirthInput, FullReading } from './types';
 
 export * from './types';
@@ -11,6 +12,7 @@ export * from './phillips';
 export * from './modern';
 export * from './chaldean';
 export * from './compare';
+export * from './science-lens';
 
 export function computeFullReading(raw: BirthInput): FullReading {
   const familyMiddleName = raw.familyMiddleName.trim();
@@ -39,6 +41,7 @@ export function computeFullReading(raw: BirthInput): FullReading {
   const modern = calculateModern(normalizedInput, referenceDate);
   const chaldean = calculateChaldean(normalizedInput);
   const comparison = compareSystems(phillips, modern, chaldean);
+  const science = calculateScienceLens(normalizedInput.birthDate, referenceDate, chaldean.activeNameUsed);
 
   return {
     input: {
@@ -54,5 +57,6 @@ export function computeFullReading(raw: BirthInput): FullReading {
     modern,
     chaldean,
     comparison,
+    science,
   };
 }

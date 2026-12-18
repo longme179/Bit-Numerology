@@ -188,6 +188,66 @@ export interface ComparisonResult {
   diffs: ComparisonDiff[];
 }
 
+export interface RelativeAgeInfo {
+  quarter: 1 | 2 | 3 | 4;
+  quarterLabelVi: string;
+  effectStrength: string;
+  summaryVi: string;
+  adviceVi: string;
+  citation: string;
+}
+
+export interface SeasonChronotypeInfo {
+  seasonVi: string;
+  chronotypeLeanVi: string;
+  summaryVi: string;
+  caveatVi: string;
+  citation: string;
+}
+
+export interface NamePhoneticsInfo {
+  nameAnalyzed: string;
+  softCount: number;
+  sharpCount: number;
+  softnessIndex: number; // -100..+100
+  softPct: number; // 0..100
+  profileLabelVi: string;
+  impressionVi: string;
+  caveatVi: string;
+  citation: string;
+}
+
+export interface DevelopmentalStageInfo {
+  age: number;
+  stageTitleVi: string;
+  frameworkVi: string;
+  focusVi: string;
+  narrativePromptsVi: [string, string];
+  citation: string;
+}
+
+export interface TipiTraitScore {
+  key: 'openness' | 'conscientiousness' | 'extraversion' | 'agreeableness' | 'emotionalStability';
+  code: 'O' | 'C' | 'E' | 'A' | 'ES';
+  labelVi: string;
+  score: number; // 1.0..7.0
+  pct: number; // 0..100
+  levelVi: 'Thấp' | 'Trung bình' | 'Cao';
+  summaryVi: string;
+}
+
+export interface TipiBigFiveResult {
+  traits: TipiTraitScore[];
+  citation: string;
+}
+
+export interface ScienceLensResult {
+  relativeAge: RelativeAgeInfo;
+  chronotype: SeasonChronotypeInfo;
+  phonetics: NamePhoneticsInfo;
+  lifeStage: DevelopmentalStageInfo;
+}
+
 export interface FullReading {
   input: Required<Pick<BirthInput, 'familyMiddleName' | 'givenName' | 'birthDate' | 'yRule' | 'referenceDate'>> & {
     nickname: string;
@@ -197,4 +257,5 @@ export interface FullReading {
   modern: ModernResult;
   chaldean: ChaldeanResult;
   comparison: ComparisonResult;
+  science: ScienceLensResult;
 }

@@ -1,4 +1,4 @@
-import type { FullReading } from '../engines';
+import type { FullReading, TipiBigFiveResult } from '../engines';
 import { getChaldeanCompound } from './chaldean-compounds';
 
 export interface AiPromptTemplate {
@@ -8,10 +8,14 @@ export interface AiPromptTemplate {
   content: string;
 }
 
-function buildVerifiedDataBlock(r: FullReading): string {
-  const { input, phillips, modern, chaldean } = r;
+function buildVerifiedDataBlock(r: FullReading, tipi?: TipiBigFiveResult | null): string {
+  const { input, phillips, modern, chaldean, science } = r;
   const chCheiro = getChaldeanCompound(chaldean.cheiroName.compound);
   const chGoodman = getChaldeanCompound(chaldean.goodmanName.compound);
+
+  const tipiLine = tipi
+    ? `- Trắc nghiệm Big Five tự chấm (TIPI 1–7, Gosling 2003): ${tipi.traits.map((t) => `${t.code}=${t.score}/7 (${t.levelVi})`).join(' | ')}`
+    : `- Trắc nghiệm Big Five (TIPI): Người dùng chưa làm (có thể gợi ý làm trong Tab Góc Nhìn Khoa Học).`;
 
   return [
     `=== HỒ SƠ ĐÃ TÍNH TOÁN CHÍNH XÁC (KHÔNG TỰ TÍNH LẠI CON SỐ) ===`,
@@ -41,6 +45,13 @@ function buildVerifiedDataBlock(r: FullReading): string {
     `- Số Định Mệnh (Bhagyank): ${chaldean.destinyNumber.display} (${chaldean.destinyPlanet.western} / ${chaldean.destinyPlanet.vedic})`,
     `- Số Tên "${chaldean.activeNameUsed}" — Kiểu Cheiro: ${chaldean.cheiroName.display}${chCheiro ? ` (${chCheiro.symbolName} - ${chCheiro.categoryLabelVi})` : ''} | Kiểu Goodman: ${chaldean.goodmanName.display}${chGoodman ? ` (${chGoodman.symbolName})` : ''}`,
     `- Trục Lưới Lạc Thư hoàn chỉnh: ${chaldean.loShu.planes.filter((p) => p.complete).map((p) => `${p.id} (${p.nameVi})`).join(', ') || 'Chưa có trục đầy đủ'}`,
+    ``,
+    `[BỐI CẢNH KHOA HỌC THỰC CHỨNG — TÁCH BIỆT VỚI THẦN SỐ HỌC]`,
+    `- Tuổi thực & Giai đoạn phát triển (Arnett/Erikson): ${science.lifeStage.age} tuổi — ${science.lifeStage.stageTitleVi}`,
+    `- Hiệu ứng Tuổi Tương Đối (Bedard & Dhuey, 2006): ${science.relativeAge.quarterLabelVi}`,
+    `- Mùa sinh & Nhịp sinh học (Natale 2009, hiệu ứng nhẹ): ${science.chronotype.seasonVi} → ${science.chronotype.chronotypeLeanVi}`,
+    `- Ngữ âm tên gọi (Sidhu & Pexman, 2015): "${science.phonetics.nameAnalyzed}" → ${science.phonetics.profileLabelVi} (${science.phonetics.softPct}% âm mềm)`,
+    tipiLine,
     `=== HẾT BẢNG SỐ LIỆU ===`,
   ].join('\n');
 }
@@ -48,8 +59,12 @@ function buildVerifiedDataBlock(r: FullReading): string {
 const GUARDRAIL =
   `QUY TẮC BẮT BUỘC: Tuyệt đối KHÔNG tự tính lại các con số trên (đã được kiểm chứng bằng thuật toán chuẩn). Giọng văn khách quan, ấm áp, mang tính phát triển bản thân thực tế, KHÔNG mê tín hay hù dọa.`;
 
-export function buildAiPrompts(reading: FullReading, userQuestion = ''): AiPromptTemplate[] {
-  const dataBlock = buildVerifiedDataBlock(reading);
+export function buildAiPrompts(
+  reading: FullReading,
+  userQuestion = '',
+  tipi: TipiBigFiveResult | null = null
+): AiPromptTemplate[] {
+  const dataBlock = buildVerifiedDataBlock(reading, tipi);
   const q = userQuestion.trim();
   const questionBlock = q
     ? `\n\nCÂU HỎI / BĂN KHOĂN CỤ THỂ CỦA TÔI CẦN BẠN TRẢ LỜI TRỌNG TÂM:\n"${q}"\nHãy dành riêng một mục trả lời trực diện câu hỏi này dựa trên sự giao thoa của các chỉ số trên.`

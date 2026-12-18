@@ -518,6 +518,66 @@ body {
   background: var(--sdv-parchment-letter);
 }
 
+/* Science Lens Tab & Optional TIPI Big Five Self-Check */
+.bn-science-cite {
+  margin: 0;
+  font-family: var(--sdv-font-ui);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--sdv-text-muted);
+}
+
+.bn-tipi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--sdv-space-2);
+}
+
+.bn-tipi-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--sdv-space-2);
+  background: var(--sdv-parchment-letter);
+  border: 2px solid var(--sdv-wood-outline);
+}
+
+.bn-tipi-item__label {
+  font-family: var(--sdv-font-body);
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--sdv-text-strong);
+}
+
+.bn-tipi-scale {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.bn-tipi-btn {
+  padding: 5px 0;
+  border: 2px solid var(--sdv-wood-outline);
+  background: var(--sdv-parchment-highlight);
+  font-family: var(--sdv-font-micro);
+  font-size: 13px;
+  color: var(--sdv-text-strong);
+}
+
+.bn-tipi-btn:hover {
+  background: var(--sdv-wood-glint);
+}
+
+.bn-tipi-btn.is-selected {
+  background: var(--sdv-wood-bright);
+  border-color: var(--sdv-wood-outline-deep);
+  box-shadow: inset 2px 2px 0 var(--sdv-wood-glint);
+}
+
+.bn-science-sources summary {
+  list-style-position: inside;
+}
+
 /* AI Prompt Cards */
 .bn-prompt-grid {
   display: grid;
@@ -898,5 +958,17 @@ body {
 
   .bn-prompt-pre {
     font-size: 15px;
+  }
+
+  .bn-tipi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bn-tipi-item__label {
+    font-size: 17px;
+  }
+
+  .bn-science-cite {
+    font-size: 12px;
   }
 }

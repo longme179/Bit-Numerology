@@ -1,17 +1,24 @@
+import { buildAiPrompts } from '../src/content/prompts';
 import { parseShareUrl } from '../src/ui/url-share';
 import { describe, expect, it } from 'vitest';
 import {
+  analyzeNameSoundSymbolism,
   analyzeWords,
   calculateChaldean,
   calculateModern,
   calculatePhillips,
   classifyY,
+  computeDevelopmentalStage,
+  computeExactAge,
   computeFullReading,
   computePersonalCycles,
+  computeRelativeAgeEffect,
+  computeSeasonChronotype,
   normalizeVietnamese,
   parseIsoDate,
   reduceMaster,
   resolveChaldeanCompound,
+  scoreTipiBigFive,
 } from '../src/engines';
 
 describe('1. Normalizer & Vietnamese + Letter Y rules', () => {
@@ -302,5 +309,71 @@ describe('5. Cross-System Full Reading & Comparison', () => {
     const ok = parseShareUrl('?sys=chaldean&fm=Nguyen&gn=An&dob=1995-08-14');
     expect(ok?.system).toBe('chaldean');
     expect(ok?.input.birthDate).toBe('1995-08-14');
+  });
+});
+
+describe('6. Science Lens & TIPI Big Five Scoring', () => {
+  it('classifies Relative Age Effect quarters correctly against Jan 1 cutoff', () => {
+    expect(computeRelativeAgeEffect('2000-02-10').quarter).toBe(1);
+    expect(computeRelativeAgeEffect('2000-05-10').quarter).toBe(2);
+    expect(computeRelativeAgeEffect('2000-08-10').quarter).toBe(3);
+    expect(computeRelativeAgeEffect('2000-11-25').quarter).toBe(4);
+  });
+
+  it('maps birth seasons to chronotype lean with tropical caveat', () => {
+    const summer = computeSeasonChronotype('1995-07-15');
+    const winter = computeSeasonChronotype('1995-01-15');
+    expect(summer.chronotypeLeanVi).toContain('Cú đêm');
+    expect(winter.chronotypeLeanVi).toContain('Chim sớm');
+    expect(summer.caveatVi).toContain('nhiệt đới');
+  });
+
+  it('distinguishes soft (Bouba) vs sharp (Kiki) Vietnamese names accurately', () => {
+    const soft = analyzeNameSoundSymbolism('Mây Lan');
+    const sharp = analyzeNameSoundSymbolism('Kiệt Trúc');
+    expect(soft.softnessIndex).toBeGreaterThan(20);
+    expect(sharp.softnessIndex).toBeLessThan(-20);
+  });
+
+  it('computes exact chronological age and developmental stages across birthday boundary', () => {
+    expect(computeExactAge('2000-08-14', '2026-08-13')).toBe(25);
+    expect(computeExactAge('2000-08-14', '2026-08-14')).toBe(26);
+    expect(computeExactAge('2030-01-01', '2026-08-14')).toBe(0);
+    expect(computeDevelopmentalStage('2000-08-14', '2026-08-14').stageTitleVi).toContain('18–29');
+    expect(computeDevelopmentalStage('1990-01-01', '2026-08-14').stageTitleVi).toContain('30–39');
+    expect(computeDevelopmentalStage('1960-01-01', '2026-08-14').stageTitleVi).toContain('60+');
+  });
+
+  it('scores TIPI Big Five accurately with reverse-scored items 2, 4, 6, 8, 10', () => {
+    const allMax = scoreTipiBigFive([7, 1, 7, 1, 7, 1, 7, 1, 7, 1]);
+    expect(allMax.traits.every((t) => t.score === 7 && t.pct === 100 && t.levelVi === 'Cao')).toBe(true);
+
+    const allMin = scoreTipiBigFive([1, 7, 1, 7, 1, 7, 1, 7, 1, 7]);
+    expect(allMin.traits.every((t) => t.score === 1 && t.pct === 0 && t.levelVi === 'Thấp')).toBe(true);
+
+    const neutral = scoreTipiBigFive([7, 7, 7, 7, 7, 7, 7, 7, 7, 7]);
+    expect(neutral.traits.every((t) => t.score === 4 && t.pct === 50)).toBe(true);
+
+    expect(() => scoreTipiBigFive([4, 4, 4])).toThrow();
+    expect(() => scoreTipiBigFive([8, 4, 4, 4, 4, 4, 4, 4, 4, 4])).toThrow();
+  });
+
+  it('includes empirical Science Lens context and optional TIPI scores inside AI Prompts', () => {
+    const reading = computeFullReading({
+      familyMiddleName: 'Nguyễn Thị',
+      givenName: 'Thúy',
+      nickname: 'Mây',
+      birthDate: '1995-08-14',
+      referenceDate: '2026-08-14',
+    });
+    const withoutTipi = buildAiPrompts(reading, '')[0].content;
+    expect(withoutTipi).toContain('[BỐI CẢNH KHOA HỌC THỰC CHỨNG');
+    expect(withoutTipi).toContain('31 tuổi');
+    expect(withoutTipi).toContain('chưa làm');
+
+    const tipi = scoreTipiBigFive([6, 2, 7, 2, 6, 2, 6, 2, 6, 2]);
+    const withTipi = buildAiPrompts(reading, '', tipi)[0].content;
+    expect(withTipi).toContain('O=6/7');
+    expect(withTipi).toContain('C=6.5/7');
   });
 });
