@@ -13,13 +13,31 @@
 
 <img src="./docs/images/demo-home.png" alt="Bit-Numerology Home — 3-School Selector & Vietnamese Profile Form" width="100%" />
 
-*Main interface with 3-school selector, Vietnamese name & pixel date picker form, and theme switcher (Day / Dusk / Starlit Night).*
+*Main interface in **Day** theme with 3-school selector, Vietnamese name & pixel date picker form, theme switcher, and 8-bit audio toggle.*
+
+</div>
+
+---
+
+## Feature Highlights & Screenshots
+
+<div align="center">
+
+<img src="./docs/images/demo-charts.png" alt="Bit-Numerology 3x3 Pythagorean Charts & Arrows of Individuality" width="100%" />
+
+*Interactive **3×3 Pythagorean Birth / Name / Combined Charts** with flowing SVG Arrows of Strength, Empty Arrows, and auto-centering WoodTabs.*
 
 <br />
 
-<img src="./docs/images/demo-results.png" alt="Bit-Numerology Results Dashboard — Multi-Tab Reading & Transparent Step-by-Step Math" width="100%" />
+<img src="./docs/images/demo-love.png" alt="Bit-Numerology Love & 3-System Couple Compatibility in Dusk Theme" width="100%" />
 
-*Interactive results dashboard featuring core & secondary metrics, pixel SVG charts, 3-system comparison, AI prompt workshop, and PNG/PDF export.*
+***Love & Couple Compatibility** in **Dusk** theme — 3-system relationship dynamics (Phillips 3×3 complementarity, Modern Pythagorean axes, Cheiro planetary relations) paired with Attachment Theory & Gottman communication insights.*
+
+<br />
+
+<img src="./docs/images/demo-science.png" alt="Bit-Numerology Science Lens & TIPI Big Five EnergyBars in Starlit Night Theme" width="100%" />
+
+***Science Lens** in **Starlit Night** theme — peer-reviewed empirical modules (Relative Age Effect, Chronotype, Bouba–Kiki name phonetics, developmental stages) and an optional 10-item **Big Five (TIPI)** self-check rendered with pixel EnergyBars.*
 
 </div>
 
@@ -44,15 +62,17 @@ Most online numerology sites lock readings behind paywalls, push a single school
 
 | System | Core Numbers & Charts | Key Rules Verified |
 | :--- | :--- | :--- |
-| **System 1: David A. Phillips** *(Popular in Vietnam)* | Ruling Number (`2–11`, `22/4`), Birth / Name / Combined **3×3 Grids**, **8 Arrows of Strength**, **7 Arrows of Weakness**, **4 Isolated Numbers** (`1, 3, 7, 9`), **4 Pyramid Peaks**, Personal Year/Month/Day | Keeps `10`, `11`, `22/4`; reduces `33 → 6`; Peak 1 age uses single-digit base `36 - RN_base` (`10 → 35`, `11 → 34`, `22/4 → 32`). |
+| **System 1: David A. Phillips** *(Popular in Vietnam)* | Ruling Number (`2–11`, `22/4`), Birth / Name / Combined **3×3 Grids**, **8 Arrows of Strength**, **7 Arrows of Weakness**, **4 Isolated Numbers** (`1, 3, 7, 9`), **4 Pyramid Peaks**, Personal Year/Month/Day | Keeps `10`, `11`, `22/4`; reduces `33 → 6`; Peak 1 age follows David Phillips `36 - RN` (`10 → 26`, `11 → 25`, `22/4 → 32`). |
 | **System 2: Modern Pythagorean** *(Decoz / Goodwin)* | **5 Core Numbers** (3-step Life Path, Expression, Soul Urge, Personality, Birthday), **7 Secondary Numbers** (Maturity, Balance, Rational Thought, Hidden Passion, Karmic Lessons, Subconscious Self, Bridges), **Karmic Debts** (`13/4`, `14/5`, `16/7`, `19/1`), 3 Period Cycles, 4 Pinnacles, 4 Challenges (`0–8`), 9-Year Wave | Keeps Master Numbers `11, 22, 33`; detects `19/1` across `19 → 10 → 1`; toggles `Y` between Hans Decoz 8 rules and Strict mode. |
 | **System 3: Ancient Chaldean** *(Cheiro 1926)* | Psychic Number (*Mulank*), Destiny Number (*Bhagyank*), **9 Planetary Rulers** (Western & Vedic), **43 Compound Numbers (`10–52`)** via both **Cheiro** (per-word) & **Linda Goodman** (direct sum), **Lo Shu Grid** (`4-9-2 / 3-5-7 / 8-1-6`) with Golden & Silver Yog diagonals | Authentic `1–8` sound-vibration table (9 is sacred/unassigned); uses Name-in-Use / Nickname by default; handles totals `> 52` cleanly. |
 
 ### 2. Interactive Tools
 - **Transparent Step-by-Step Math (`Soi phép tính`):** Click any metric card to inspect the exact calculation steps and color-coded letter chips (highlighting `Y` as vowel vs. consonant).
-- **4 Deep AI Prompt Workshop:** Auto-populates all verified numbers across all 3 systems into 4 structured Vietnamese prompts (*Cross-Synthesis*, *Career & Finance*, *Healing & Growth*, *12-Month Plan*) with a *"DO NOT recalculate"* guardrail, an optional personal question box, 1-click copy, and quick links to ChatGPT, Gemini, and Claude.
-- **Shareable RPG Stat Card (PNG):** Client-side HTML Canvas generator (`9:16` Story or `1:1` Square) with a **"Hide Real Name / Nickname Only"** privacy toggle.
-- **A4 Print / PDF Booklet (`@media print`):** Light ink-saving parchment layout embedding crisp SVG charts and all 4 AI prompts.
+- **Love & 3-System Couple Compatibility (`Tình Yêu`):** Combines a Solo Love Profile (Core style, Soul Urge need, Personality impression, Personal Year love rhythm) with an optional local **Couple Compatibility** comparison (Phillips 3×3 complementarity, Modern Pythagorean axes & Couple Bridge, Cheiro planetary relations, Save Slot quick-pick) framed without superstitious break-up percentages.
+- **Peer-Reviewed Science Lens & Big Five TIPI (`Góc Nhìn Khoa Học`):** Clearly separated from numerology, featuring Relative Age Effect, Season-of-Birth Chronotype, Bouba–Kiki Vietnamese name phonetics, exact-age developmental stages, Forer/Barnum transparency, and an optional 10-item **Big Five (TIPI)** check with pixel EnergyBars.
+- **5 Deep AI Prompt Workshop:** Auto-populates all verified numbers across all 3 systems + empirical Science Lens / TIPI context into 5 structured Vietnamese prompts (*Cross-Synthesis*, *Career & Finance*, *Healing & Growth*, *12-Month Plan*, and *Love & Relationship*) with a *"DO NOT recalculate"* guardrail, 1-click copy, and quick links to ChatGPT, Gemini, and Claude.
+- **Cozy Web Audio BGM & SFX + Crisp Pixel Animations:** Zero external audio files — synthesized theme-aware folk-harp / music-box BGM (`Day`, `Dusk`, `Night`) & wooden RPG SFX controlled by a 1:1 8-bit speaker toggle, paired with ambient pixel weather, pointer sparkle particles, typewriter summaries, and auto-centering `WoodTabs`.
+- **Shareable RPG Stat Card (PNG) & A4 Print/PDF Booklet:** Client-side Canvas PNG card (`9:16` Story or `1:1` Square) with a **"Hide Real Name / Nickname Only"** privacy toggle, plus ink-saving A4 PDF printing (`@media print`).
 - **RPG Save Slots (`localStorage`) & URL Query Sharing:** Store up to 8 profiles locally or share any reading via URL (`?sys=...&fm=...&gn=...&dob=...`) with zero backend database.
 
 ---
@@ -95,11 +115,13 @@ Bit-Numerology/
 │   │   ├── phillips.ts                  # David A. Phillips engine
 │   │   ├── modern.ts                    # Modern Pythagorean engine
 │   │   ├── chaldean.ts                  # Chaldean (Cheiro/Goodman) + Lo Shu Grid engine
-│   │   └── compare.ts                   # Cross-system diff & explanation engine
-│   ├── content/                         # Vietnamese interpretations, 43 Compounds, 4 AI Prompts
+│   │   ├── compare.ts                   # Cross-system diff & explanation engine
+│   │   ├── love.ts                      # Solo Love Profile & 3-system Couple Compatibility
+│   │   └── science-lens.ts              # Empirical RAE, Chronotype, Bouba-Kiki & TIPI Big Five
+│   ├── content/                         # Interpretations, 43 Compounds, Love, Science citations, 5 AI Prompts
 │   ├── charts/pixel-charts.ts           # Crisp inline SVG charts & pixel number icons
-│   ├── ui/                              # Pixel Date Picker, PNG Card, Save Slots, URL Share
-│   ├── styles/                          # Theme styles, responsive app CSS, A4 print CSS
+│   ├── ui/                              # Audio Engine, Ambient/Pointer Canvas, Typewriter, Date Picker, PNG Card, Save Slots
+│   ├── styles/                          # Theme styles, animations, responsive app CSS, A4 print CSS
 │   └── vendor/stardew-ui/               # UI framework CSS, 9-slice frames & SIL OFL fonts
 └── tests/engines.test.ts                # Golden Vitest test suite
 ```
@@ -124,4 +146,4 @@ Built with [**longme-s-pixelart-framework (`stardew-ui`)**](https://github.com/l
 
 ## Sources & Scientific Disclaimer
 
-Numerology in **Bit-Numerology** is presented strictly as a **cultural, symbolic, and self-reflection tool**—never as fortune-telling or a substitute for medical, legal, or financial advice. Formula specifications are cross-checked against primary numerology texts (*Cheiro's Book of Numbers* 1926, L. Dow Balliett 1908, David A. Phillips, Matthew Oliver Goodwin, Hans Decoz) alongside critical academic references (Carl Huffman, *Stanford Encyclopedia of Philosophy*; Jeremy Genovese 2017). Full research notes are available in [`tai_lieu_nghien_cuu_va_cong_thuc_than_so_hoc_chuan.md`](./tai_lieu_nghien_cuu_va_cong_thuc_than_so_hoc_chuan.md).
+Numerology in **Bit-Numerology** is presented strictly as a **cultural, symbolic, and self-reflection tool**—never as fortune-telling or a substitute for medical, legal, or financial advice. Formula specifications are cross-checked against primary numerology texts (*Cheiro's Book of Numbers* 1926, L. Dow Balliett 1908, David A. Phillips, Matthew Oliver Goodwin, Hans Decoz) alongside peer-reviewed academic references (Carl Huffman, *Stanford Encyclopedia of Philosophy*; Forer 1949; Hartmann, Reuter & Nyborg 2006; Genovese 2017; Bedard & Dhuey 2006; Natale et al. 2009; Boland et al. 2015; Sidhu & Pexman 2015; Nuttin 1985 & Simonsohn 2011; Arnett 2000 & McAdams 2001; Gosling et al. 2003 TIPI; Hazan & Shaver 1987 & John Gottman 1994). Full research notes are available in [`tai_lieu_nghien_cuu_va_cong_thuc_than_so_hoc_chuan.md`](./tai_lieu_nghien_cuu_va_cong_thuc_than_so_hoc_chuan.md).
