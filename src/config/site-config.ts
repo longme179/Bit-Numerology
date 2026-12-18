@@ -4,7 +4,7 @@
 export const SITE_CONFIG = {
   siteName: 'Bit-Numerology',
   siteTagline: 'Thần Số Học 3 Hệ • 100% Chạy Trên Máy Bạn • Miễn Phí Mãi Mãi',
-  siteUrl: 'bit-numerology.pages.dev',
+  siteUrl: 'bit-numerology.longme.workers.dev',
   repoUrl: 'https://github.com/longme179/Bit-Numerology',
   donate: {
     buttonLabel: 'Mời cà phê',

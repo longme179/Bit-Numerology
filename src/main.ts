@@ -172,11 +172,12 @@ function openTraceModal(id: string) {
     `
     : '';
 
-  const stepsHtml = `
-    <ol class="sdv-body-text" style="margin:0; padding-left: 22px;">
-      ${trace.steps.map((s) => `<li>${esc(s)}</li>`).join('')}
-    </ol>
-  `;
+  const stepsHtml =
+    trace.steps.length <= 1
+      ? `<p class="sdv-body-text" style="margin:0;">${esc(trace.steps[0] ?? '')}</p>`
+      : `<div class="bn-stack" style="gap: 6px;">${trace.steps
+          .map((s, i) => `<p class="sdv-body-text" style="margin:0;"><strong>Bước ${i + 1}:</strong> ${esc(s)}</p>`)
+          .join('')}</div>`;
 
   const noteHtml = trace.note
     ? `<p class="sdv-body-text" style="padding: 6px 10px; background: rgba(250,147,5,0.2); border-left: 4px solid var(--sdv-wood-mid);">${esc(trace.note)}</p>`
