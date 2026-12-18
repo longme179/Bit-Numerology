@@ -38,6 +38,7 @@ import {
   type ThemeMode,
   type YRuleMode,
 } from './engines';
+import { initPixelDatePicker, type PixelDatePickerHandle } from './ui/pixel-datepicker';
 import { renderPngStatCard } from './ui/png-card';
 import { deleteSaveSlot, loadSaveSlots, upsertSaveSlot } from './ui/save-slots';
 import { buildShareUrl, parseShareUrl } from './ui/url-share';
@@ -60,6 +61,7 @@ let traceRegistry = new Map<string, StepTrace>();
 let userQuestionDraft = '';
 let pngRatio: '9:16' | '1:1' = '9:16';
 let pngHideRealName = true;
+let datePicker: PixelDatePickerHandle | null = null;
 
 function esc(str: string): string {
   return str
@@ -452,7 +454,7 @@ function renderChartsTab(r: FullReading) {
                 <span class="bn-metric-card__val">${c.value}</span>
               </div>
               <p class="bn-metric-card__desc">${esc(CHALLENGE_CONTENT[c.value])}</p>
-              <span class="sdv-muted" style="font-size:17px;">Phép tính: ${esc(c.trace)}</span>
+              <span class="bn-metric-card__trace-line">Phép tính: ${esc(c.trace)}</span>
             </div>`
             )
             .join('')}
@@ -568,7 +570,7 @@ function renderCyclesTab(r: FullReading) {
             <span class="bn-metric-card__val">${esc(p.display)}</span>
           </div>
           <p class="bn-metric-card__desc">${esc(getArchetype(p.value).title)}</p>
-          <span class="sdv-muted" style="font-size:17px;">${esc(p.trace)}</span>
+          <span class="bn-metric-card__trace-line">${esc(p.trace)}</span>
         </div>`
         )
         .join('')}
@@ -856,6 +858,7 @@ function renderSaveSlots() {
       (document.getElementById('inp-given') as HTMLInputElement).value = slot.input.givenName;
       (document.getElementById('inp-nick') as HTMLInputElement).value = slot.input.nickname ?? '';
       (document.getElementById('inp-dob') as HTMLInputElement).value = slot.input.birthDate;
+      datePicker?.setIsoDate(slot.input.birthDate);
       (document.getElementById('inp-yrule') as HTMLSelectElement).value = slot.input.yRule ?? 'decoz';
       setActiveSystem(slot.system, true);
       runCalculation();
@@ -877,7 +880,9 @@ function readFormInput() {
   const familyMiddleName = (document.getElementById('inp-family') as HTMLInputElement).value.trim();
   const givenName = (document.getElementById('inp-given') as HTMLInputElement).value.trim();
   const nickname = (document.getElementById('inp-nick') as HTMLInputElement).value.trim();
-  const birthDate = (document.getElementById('inp-dob') as HTMLInputElement).value.trim();
+  const birthDate = datePicker
+    ? datePicker.getIsoDate()
+    : (document.getElementById('inp-dob') as HTMLInputElement).value.trim();
   const yRule = ((document.getElementById('inp-yrule') as HTMLSelectElement).value as YRuleMode) || 'decoz';
   return { familyMiddleName, givenName, nickname, birthDate, yRule };
 }
@@ -932,6 +937,14 @@ function boot() {
   initSdvButtons();
   initSdvModals();
   initDonatePopup();
+
+  const dobHidden = document.getElementById('inp-dob') as HTMLInputElement | null;
+  const dobDisplay = document.getElementById('inp-dob-display') as HTMLInputElement | null;
+  const dobToggle = document.getElementById('btn-dob-picker') as HTMLButtonElement | null;
+  const dobPopover = document.getElementById('dob-popover');
+  if (dobHidden && dobDisplay && dobToggle && dobPopover) {
+    datePicker = initPixelDatePicker(dobHidden, dobDisplay, dobToggle, dobPopover);
+  }
 
   const todayChip = document.getElementById('today-chip');
   if (todayChip) {
@@ -1003,6 +1016,7 @@ function boot() {
     (document.getElementById('inp-given') as HTMLInputElement).value = shared.input.givenName;
     (document.getElementById('inp-nick') as HTMLInputElement).value = shared.input.nickname ?? '';
     (document.getElementById('inp-dob') as HTMLInputElement).value = shared.input.birthDate;
+    datePicker?.setIsoDate(shared.input.birthDate);
     (document.getElementById('inp-yrule') as HTMLSelectElement).value = shared.input.yRule ?? 'decoz';
     activeSystem = shared.system;
   }

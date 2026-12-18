@@ -1,7 +1,5 @@
 /**
  * Single configuration file for Bit-Numerology site metadata & static QR Donate.
- * Replace the sample bank details below and overwrite `public/donate-qr.png`
- * with your own VietQR image before deploying.
  */
 export const SITE_CONFIG = {
   siteName: 'Bit-Numerology',
@@ -12,10 +10,10 @@ export const SITE_CONFIG = {
     buttonLabel: 'Mời cà phê',
     title: 'Ủng Hộ Tác Giả Duy Trì Web',
     qrImagePath: './donate-qr.png',
-    qrDownloadFilename: 'bit-numerology-vietqr.png',
-    bankName: 'Ngân hàng mẫu (Thay trong src/config/site-config.ts)',
-    accountNumber: '0123456789',
-    accountHolder: 'NGUYEN VAN A',
+    qrDownloadFilename: 'bit-numerology-vietqr-mbbank.png',
+    bankName: 'MBBank (Ngân hàng Quân Đội)',
+    accountNumber: '0779754102',
+    accountHolder: 'KIM HOÀNG LONG',
     transferNote: 'Ung ho Bit-Numerology',
     commitments: [
       'Miễn phí 100% mãi mãi — không khóa tính năng trả phí',

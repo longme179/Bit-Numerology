@@ -26,12 +26,6 @@
         </div>
       </header>
 
-      <!-- Privacy Commitment Strip -->
-      <section class="sdv-9slice sdv-frame-parchment bn-privacy-strip no-print" aria-label="Cam kết bảo mật">
-        <span>★ Miễn phí mãi mãi • Không quảng cáo • 100% chạy trên máy bạn (Không gửi Họ tên &amp; Ngày sinh lên máy chủ)</span>
-        <span id="today-chip"></span>
-      </section>
-
       <!-- Step 1: 3-School Selector + Input Form + Save Slots -->
       <section id="input-section" class="sdv-9slice sdv-frame-wood sdv-panel bn-stack" aria-label="Nhập thông tin tra cứu">
         <div>
@@ -102,14 +96,43 @@
             </div>
 
             <div class="sdv-field">
-              <label class="sdv-label" for="inp-dob">Ngày sinh dương lịch *</label>
-              <input
-                id="inp-dob"
-                type="date"
-                class="sdv-9slice sdv-frame-input sdv-input"
-                value="1995-08-14"
-                required
-              />
+              <label class="sdv-label" for="inp-dob-display">Ngày sinh dương lịch * (DD/MM/YYYY)</label>
+              <div class="bn-dp">
+                <input id="inp-dob" type="hidden" value="1995-08-14" />
+                <div class="bn-dp__control">
+                  <input
+                    id="inp-dob-display"
+                    type="text"
+                    inputmode="numeric"
+                    class="sdv-9slice sdv-frame-input sdv-input"
+                    placeholder="DD/MM/YYYY"
+                    value="14/08/1995"
+                    autocomplete="off"
+                    required
+                  />
+                  <button
+                    id="btn-dob-picker"
+                    type="button"
+                    class="sdv-9slice sdv-frame-btn-amber sdv-btn bn-dp__toggle"
+                    aria-label="Mở lịch chọn ngày sinh"
+                    title="Chọn ngày sinh trên lịch pixel"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" class="sdv-pixelated" aria-hidden="true">
+                      <rect x="2" y="0" width="1" height="2" fill="#44121C"/>
+                      <rect x="7" y="0" width="1" height="2" fill="#44121C"/>
+                      <rect x="0" y="1" width="10" height="9" fill="#44121C"/>
+                      <rect x="1" y="2" width="8" height="2" fill="#D43200"/>
+                      <rect x="1" y="4" width="8" height="5" fill="#FFF0BA"/>
+                      <rect x="2" y="5" width="1" height="1" fill="#5B2B2A"/>
+                      <rect x="4" y="5" width="2" height="1" fill="#5B2B2A"/>
+                      <rect x="7" y="5" width="1" height="1" fill="#5B2B2A"/>
+                      <rect x="2" y="7" width="1" height="1" fill="#5B2B2A"/>
+                      <rect x="4" y="7" width="2" height="1" fill="#FA9305"/>
+                    </svg>
+                  </button>
+                </div>
+                <div id="dob-popover" class="sdv-9slice sdv-frame-parchment bn-dp__popover" hidden></div>
+              </div>
             </div>
           </div>
 
@@ -200,6 +223,11 @@
           </div>
         </div>
       </section>
+      <!-- Privacy Commitment Strip (Bottom Footer) -->
+      <footer class="sdv-9slice sdv-frame-parchment bn-privacy-strip no-print" aria-label="Cam kết bảo mật">
+        <span>★ Miễn phí mãi mãi • Không quảng cáo • 100% chạy trên máy bạn (Không gửi Họ tên &amp; Ngày sinh lên máy chủ)</span>
+        <span id="today-chip"></span>
+      </footer>
     </main>
 
     <!-- Floating Corner Donate Button -->

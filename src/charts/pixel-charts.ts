@@ -362,41 +362,41 @@ export function renderLoShuSvg(loShu: ChaldeanResult['loShu']): string {
  */
 export function renderPyramidSvg(peaks: PeakCycle[], label = 'Kim Tự Tháp 4 Đỉnh Cao'): string {
   const [p1, p2, p3, p4] = peaks;
-  const w = 380;
-  const h = 230;
+  const w = 460;
+  const h = 276;
 
   return `
     <svg viewBox="0 0 ${w} ${h}" class="chart-svg chart-svg--wide" shape-rendering="crispEdges" role="img" aria-label="${label}">
       <rect x="2" y="2" width="${w - 4}" height="${h - 4}" fill="#FFE4B3" stroke="#44121C" stroke-width="4"/>
       <!-- Pyramid structure lines -->
-      <polyline points="40,198 190,32 340,198" fill="none" stroke="#853605" stroke-width="3"/>
-      <polyline points="90,198 190,88 290,198" fill="none" stroke="#B14E05" stroke-width="3"/>
-      <polyline points="40,198 115,142 190,198 265,142 340,198" fill="none" stroke="#DC7B05" stroke-width="3"/>
-      <line x1="30" y1="198" x2="350" y2="198" stroke="#44121C" stroke-width="3"/>
+      <polyline points="60,224 230,36 400,224" fill="none" stroke="#853605" stroke-width="3"/>
+      <polyline points="118,224 230,104 342,224" fill="none" stroke="#B14E05" stroke-width="3"/>
+      <polyline points="60,224 145,162 230,224 315,162 400,224" fill="none" stroke="#DC7B05" stroke-width="3"/>
+      <line x1="40" y1="224" x2="420" y2="224" stroke="#44121C" stroke-width="3"/>
 
       <!-- Peak 4 (Top) -->
-      <rect x="166" y="14" width="48" height="32" fill="#FA9305" stroke="#44121C" stroke-width="3"/>
-      <text x="190" y="37" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="22" fill="#44121C">${p4.display}</text>
-      <text x="222" y="34" font-family="Tiny5, monospace" font-size="11" fill="#5B2B2A">Đỉnh 4 (${p4.peakAge}t • ${p4.peakYear})</text>
+      <rect x="202" y="16" width="56" height="36" fill="#FA9305" stroke="#44121C" stroke-width="3"/>
+      <text x="230" y="42" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="26" fill="#44121C">${p4.display}</text>
+      <text x="268" y="40" font-family="VT323, monospace" font-size="20" fill="#44121C">Đỉnh 4 (${p4.peakAge}t • ${p4.peakYear})</text>
 
       <!-- Peak 3 -->
-      <rect x="166" y="72" width="48" height="30" fill="#FFD284" stroke="#44121C" stroke-width="3"/>
-      <text x="190" y="94" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="20" fill="#44121C">${p3.display}</text>
-      <text x="222" y="91" font-family="Tiny5, monospace" font-size="11" fill="#5B2B2A">Đỉnh 3 (${p3.peakAge}t • ${p3.peakYear})</text>
+      <rect x="202" y="84" width="56" height="34" fill="#FFD284" stroke="#44121C" stroke-width="3"/>
+      <text x="230" y="109" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="24" fill="#44121C">${p3.display}</text>
+      <text x="268" y="107" font-family="VT323, monospace" font-size="20" fill="#44121C">Đỉnh 3 (${p3.peakAge}t • ${p3.peakYear})</text>
 
       <!-- Peak 1 (Left) -->
-      <rect x="91" y="126" width="48" height="30" fill="#FFF0BA" stroke="#44121C" stroke-width="3"/>
-      <text x="115" y="148" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="20" fill="#44121C">${p1.display}</text>
-      <text x="16" y="145" font-family="Tiny5, monospace" font-size="10" fill="#5B2B2A">Đ1: ${p1.peakAge}t</text>
-      <text x="16" y="158" font-family="Tiny5, monospace" font-size="10" fill="#853605">(${p1.peakYear})</text>
+      <rect x="117" y="144" width="56" height="34" fill="#FFF0BA" stroke="#44121C" stroke-width="3"/>
+      <text x="145" y="169" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="24" fill="#44121C">${p1.display}</text>
+      <text x="16" y="158" font-family="VT323, monospace" font-size="20" fill="#44121C">Đ1: ${p1.peakAge}t</text>
+      <text x="16" y="178" font-family="VT323, monospace" font-size="19" fill="#853605">(${p1.peakYear})</text>
 
       <!-- Peak 2 (Right) -->
-      <rect x="241" y="126" width="48" height="30" fill="#FFF0BA" stroke="#44121C" stroke-width="3"/>
-      <text x="265" y="148" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="20" fill="#44121C">${p2.display}</text>
-      <text x="296" y="145" font-family="Tiny5, monospace" font-size="10" fill="#5B2B2A">Đ2: ${p2.peakAge}t</text>
-      <text x="296" y="158" font-family="Tiny5, monospace" font-size="10" fill="#853605">(${p2.peakYear})</text>
+      <rect x="287" y="144" width="56" height="34" fill="#FFF0BA" stroke="#44121C" stroke-width="3"/>
+      <text x="315" y="169" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="24" fill="#44121C">${p2.display}</text>
+      <text x="352" y="158" font-family="VT323, monospace" font-size="20" fill="#44121C">Đ2: ${p2.peakAge}t</text>
+      <text x="352" y="178" font-family="VT323, monospace" font-size="19" fill="#853605">(${p2.peakYear})</text>
 
-      <text x="190" y="218" text-anchor="middle" font-family="VT323, monospace" font-size="15" fill="#5B2B2A">4 giai đoạn trưởng thành (mỗi chu kỳ giữa 9 năm)</text>
+      <text x="230" y="256" text-anchor="middle" font-family="VT323, monospace" font-size="20" fill="#5B2B2A">4 giai đoạn trưởng thành (mỗi chu kỳ giữa 9 năm)</text>
     </svg>
   `;
 }
@@ -405,15 +405,15 @@ export function renderPyramidSvg(peaks: PeakCycle[], label = 'Kim Tự Tháp 4 �
  * Render 9-Year Personal Year Wave SVG (stepped pixel bar/node chart).
  */
 export function renderWave9Svg(wave: Array<{ year: number; personalYear: number; isCurrent: boolean }>): string {
-  const w = 440;
-  const h = 180;
-  const padX = 28;
-  const baseY = 144;
+  const w = 500;
+  const h = 212;
+  const padX = 34;
+  const baseY = 164;
   const stepX = (w - padX * 2) / Math.max(1, wave.length - 1);
 
   const pts = wave.map((item, idx) => {
     const x = Math.round(padX + idx * stepX);
-    const y = Math.round(baseY - item.personalYear * 12);
+    const y = Math.round(baseY - item.personalYear * 13);
     return { ...item, x, y };
   });
 
@@ -425,9 +425,10 @@ export function renderWave9Svg(wave: Array<{ year: number; personalYear: number;
       const stroke = p.isCurrent ? '#44121C' : '#853605';
       return `
         <line x1="${p.x}" y1="${p.y}" x2="${p.x}" y2="${baseY}" stroke="#E4AE6E" stroke-width="2" stroke-dasharray="3 3"/>
-        <rect x="${p.x - 12}" y="${p.y - 12}" width="24" height="24" fill="${boxFill}" stroke="${stroke}" stroke-width="${p.isCurrent ? 3 : 2}"/>
-        <text x="${p.x}" y="${p.y + 6}" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="17" fill="#44121C">${p.personalYear}</text>
-        <text x="${p.x}" y="${baseY + 18}" text-anchor="middle" font-family="Tiny5, monospace" font-size="10" fill="${p.isCurrent ? '#9B2C16' : '#5B2B2A'}">${p.year}</text>
+        <rect x="${p.x - 14}" y="${p.y - 14}" width="28" height="28" fill="${boxFill}" stroke="${stroke}" stroke-width="${p.isCurrent ? 3 : 2}"/>
+        <text x="${p.x}" y="${p.y + 7}" text-anchor="middle" font-family="Handjet, monospace" font-weight="700" font-size="20" fill="#44121C">${p.personalYear}</text>
+        ${p.isCurrent ? `<rect x="${p.x - 22}" y="${baseY + 8}" width="44" height="24" fill="#FA9305" stroke="#44121C" stroke-width="2"/>` : ''}
+        <text x="${p.x}" y="${baseY + 26}" text-anchor="middle" font-family="VT323, monospace" font-size="20" fill="${p.isCurrent ? '#44121C' : '#5B2B2A'}">${p.year}</text>
       `;
     })
     .join('');

@@ -173,24 +173,24 @@ export function initSdvTooltip(tooltipEl, root = document) {
  * Wire accessible LetterModal ([data-sdv-modal-open="id"] / [data-sdv-modal-close]).
  */
 export function initSdvModals(root = document) {
-  let activeModal = null;
   let lastTrigger = null;
 
   const openModal = (modal, trigger) => {
-    activeModal = modal;
-    lastTrigger = trigger;
+    lastTrigger = trigger || null;
     modal.hidden = false;
     playSdvSound('open');
     const focusable = modal.querySelector('button, [href], input, select, [tabindex="0"]');
     if (focusable) focusable.focus();
   };
 
-  const closeModal = () => {
-    if (!activeModal) return;
-    activeModal.hidden = true;
-    activeModal = null;
+  const closeModal = (modal) => {
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
     playSdvSound('close');
-    if (lastTrigger) lastTrigger.focus();
+    if (lastTrigger && document.contains(lastTrigger)) {
+      lastTrigger.focus();
+      lastTrigger = null;
+    }
   };
 
   root.addEventListener('click', (e) => {
@@ -200,13 +200,20 @@ export function initSdvModals(root = document) {
       if (modal) openModal(modal, openBtn);
       return;
     }
-    if (e.target.closest('[data-sdv-modal-close]') || (activeModal && e.target === activeModal)) {
-      closeModal();
+    const closeBtn = e.target.closest('[data-sdv-modal-close]');
+    if (closeBtn) {
+      closeModal(closeBtn.closest('.sdv-modal-backdrop'));
+      return;
+    }
+    if (e.target.classList && e.target.classList.contains('sdv-modal-backdrop')) {
+      closeModal(e.target);
     }
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && activeModal) closeModal();
+    if (e.key !== 'Escape') return;
+    const openModals = [...document.querySelectorAll('.sdv-modal-backdrop:not([hidden])')];
+    if (openModals.length) closeModal(openModals[openModals.length - 1]);
   });
 }
 
