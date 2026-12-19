@@ -2,79 +2,20 @@ import type { ThemeMode } from '../engines';
 
 export type SdvSoundEvent = 'click' | 'tab' | 'select' | 'open' | 'close' | 'reveal' | 'type';
 
-interface BgmPattern {
-  stepMs: number;
-  melody: Array<number | null>; // MIDI note numbers
-  bass: Array<number | null>;
-  wave: OscillatorType;
-  cutoffHz: number;
-  melodyVol: number;
+interface BgmTrackSpec {
+  url: string;
+  loopDuration: number; // Exact 32-bar musical loop length in seconds
 }
 
-// Cozy Stardew-inspired pentatonic / folk-harp loops for each time of day
-const BGM_PATTERNS: Record<ThemeMode, BgmPattern> = {
-  // Day: Bright pastoral C Major folk harp (108 BPM eighth-notes)
-  day: {
-    stepMs: 280,
-    wave: 'triangle',
-    cutoffHz: 2100,
-    melodyVol: 0.085,
-    melody: [
-      72, null, 76, 79, 81, null, 79, 76,
-      74, null, 76, 72, null, 67, 72, null,
-      76, null, 79, 81, 84, null, 81, 79,
-      76, 74, 72, null, 74, null, null, null,
-    ],
-    bass: [
-      48, null, null, null, 55, null, null, null,
-      50, null, null, null, 55, null, null, null,
-      45, null, null, null, 52, null, null, null,
-      53, null, null, null, 55, null, null, null,
-    ],
-  },
-  // Dusk: Nostalgic golden-hour ballad in D Minor / F Major
-  dusk: {
-    stepMs: 350,
-    wave: 'triangle',
-    cutoffHz: 1550,
-    melodyVol: 0.08,
-    melody: [
-      69, null, 72, null, 74, null, 72, 69,
-      67, null, 69, 65, null, null, 64, null,
-      65, null, 69, null, 72, null, 74, 72,
-      69, null, 67, null, 65, null, null, null,
-    ],
-    bass: [
-      50, null, null, null, 57, null, null, null,
-      46, null, null, null, 53, null, null, null,
-      41, null, null, null, 48, null, null, null,
-      48, null, null, null, 50, null, null, null,
-    ],
-  },
-  // Night: Serene twinkling music-box lullaby in A Minor
-  night: {
-    stepMs: 410,
-    wave: 'sine',
-    cutoffHz: 1850,
-    melodyVol: 0.075,
-    melody: [
-      76, null, 71, null, 72, null, 69, null,
-      67, null, 71, null, 76, null, null, null,
-      79, null, 76, null, 72, null, 71, null,
-      69, null, 64, null, 69, null, null, null,
-    ],
-    bass: [
-      45, null, null, null, 52, null, null, null,
-      43, null, null, null, 50, null, null, null,
-      41, null, null, null, 48, null, null, null,
-      40, null, null, null, 45, null, null, null,
-    ],
-  },
+// Studio-rendered Still Frost winter-stillness BGM per theme (lazy-loaded on user toggle)
+const BGM_TRACKS: Record<ThemeMode, BgmTrackSpec> = {
+  day: { url: './audio/bgm-day.mp3', loopDuration: 101.0526 },
+  dusk: { url: './audio/bgm-dusk.mp3', loopDuration: 109.7143 },
+  night: { url: './audio/bgm-night.mp3', loopDuration: 116.3636 },
 };
 
-function midiToHz(midi: number): number {
-  return 440 * Math.pow(2, (midi - 69) / 12);
-}
+// Standard LAME MP3 encoder priming delay (~1152 samples @ 44.1 kHz)
+const MP3_PRIMING_SEC = 0.026;
 
 export interface CozyAudioController {
   isEnabled: () => boolean;
@@ -86,27 +27,39 @@ export interface CozyAudioController {
 export function createCozyAudioEngine(initialTheme: ThemeMode): CozyAudioController {
   let ctx: AudioContext | null = null;
   let masterGain: GainNode | null = null;
-  let bgmFilter: BiquadFilterNode | null = null;
+  let sfxGain: GainNode | null = null;
+  let bgmBus: GainNode | null = null;
+
   let enabled = false;
   let theme: ThemeMode = initialTheme;
-  let stepIdx = 0;
-  let bgmTimer: number | null = null;
   let lastTypeTick = 0;
+  let activeSeq = 0;
+  let suspendTimer: number | null = null;
+
+  let activeBgmSource: AudioBufferSourceNode | null = null;
+  let activeBgmGain: GainNode | null = null;
+  const bufferCache = new Map<ThemeMode, AudioBuffer>();
+  const pendingLoads = new Map<ThemeMode, Promise<AudioBuffer | null>>();
 
   const ensureContext = (): AudioContext | null => {
     try {
       if (!ctx) {
-        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         ctx = new AudioCtx();
+
         masterGain = ctx.createGain();
         masterGain.gain.value = 0.0001;
-
-        bgmFilter = ctx.createBiquadFilter();
-        bgmFilter.type = 'lowpass';
-        bgmFilter.frequency.value = BGM_PATTERNS[theme].cutoffHz;
-
-        bgmFilter.connect(masterGain);
         masterGain.connect(ctx.destination);
+
+        sfxGain = ctx.createGain();
+        sfxGain.gain.value = 0.85;
+        sfxGain.connect(masterGain);
+
+        bgmBus = ctx.createGain();
+        bgmBus.gain.value = 0.62;
+        bgmBus.connect(masterGain);
       }
       if (ctx.state === 'suspended') {
         void ctx.resume();
@@ -115,6 +68,89 @@ export function createCozyAudioEngine(initialTheme: ThemeMode): CozyAudioControl
     } catch {
       return null;
     }
+  };
+
+  const stopActiveBgm = (fadeSec = 0.55) => {
+    const src = activeBgmSource;
+    const gain = activeBgmGain;
+    activeBgmSource = null;
+    activeBgmGain = null;
+    if (!src || !gain || !ctx) return;
+
+    try {
+      const now = ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+      gain.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+      src.stop(now + fadeSec + 0.05);
+    } catch {
+      try {
+        src.stop();
+      } catch {
+        // Ignore already-stopped source
+      }
+    }
+  };
+
+  const loadThemeBuffer = async (target: ThemeMode, ac: AudioContext): Promise<AudioBuffer | null> => {
+    const cached = bufferCache.get(target);
+    if (cached) return cached;
+
+    const inflight = pendingLoads.get(target);
+    if (inflight) return inflight;
+
+    const promise = (async () => {
+      try {
+        const res = await fetch(BGM_TRACKS[target].url);
+        if (!res.ok) return null;
+        const raw = await res.arrayBuffer();
+        const decoded = await ac.decodeAudioData(raw);
+        bufferCache.set(target, decoded);
+        return decoded;
+      } catch {
+        return null;
+      } finally {
+        pendingLoads.delete(target);
+      }
+    })();
+
+    pendingLoads.set(target, promise);
+    return promise;
+  };
+
+  const startThemeBgm = async (target: ThemeMode, fadeInSec = 0.9) => {
+    const ac = ensureContext();
+    if (!ac || !bgmBus || !enabled) return;
+
+    const seq = ++activeSeq;
+    const buffer = await loadThemeBuffer(target, ac);
+    if (!buffer || !enabled || seq !== activeSeq || theme !== target || !ctx || !bgmBus) {
+      return;
+    }
+
+    stopActiveBgm(0.65);
+
+    const spec = BGM_TRACKS[target];
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+
+    const loopStart = buffer.duration > 2 ? MP3_PRIMING_SEC : 0;
+    const desiredEnd = loopStart + spec.loopDuration;
+    const loopEnd = Math.min(buffer.duration - 0.02, desiredEnd);
+    src.loopStart = loopStart;
+    src.loopEnd = loopEnd > loopStart + 1 ? loopEnd : buffer.duration;
+
+    const trackGain = ctx.createGain();
+    const now = ctx.currentTime;
+    trackGain.gain.setValueAtTime(0.0001, now);
+    trackGain.gain.linearRampToValueAtTime(1.0, now + fadeInSec);
+
+    src.connect(trackGain).connect(bgmBus);
+    src.start(now, loopStart);
+
+    activeBgmSource = src;
+    activeBgmGain = trackGain;
   };
 
   const playPluckNote = (
@@ -141,103 +177,70 @@ export function createCozyAudioEngine(initialTheme: ThemeMode): CozyAudioControl
     osc.stop(t0 + durationSec + 0.03);
   };
 
-  const stopBgmTimer = () => {
-    if (bgmTimer !== null) {
-      window.clearInterval(bgmTimer);
-      bgmTimer = null;
-    }
-  };
-
-  const startBgmTimer = () => {
-    stopBgmTimer();
-    if (!enabled) return;
-    const pat = BGM_PATTERNS[theme];
-    if (bgmFilter && ctx) {
-      bgmFilter.frequency.setTargetAtTime(pat.cutoffHz, ctx.currentTime, 0.25);
-    }
-
-    const tickStep = () => {
-      if (!enabled || document.hidden || !ctx || !bgmFilter) return;
-      const curPat = BGM_PATTERNS[theme];
-      const idx = stepIdx % curPat.melody.length;
-      const mNote = curPat.melody[idx];
-      const bNote = curPat.bass[idx];
-
-      if (mNote !== null) {
-        const hz = midiToHz(mNote);
-        playPluckNote(hz, (curPat.stepMs / 1000) * 1.9, curPat.melodyVol, curPat.wave, bgmFilter);
-        // Night music-box octave sparkle harmonic
-        if (theme === 'night') {
-          playPluckNote(hz * 2, (curPat.stepMs / 1000) * 1.1, curPat.melodyVol * 0.28, 'sine', bgmFilter, 0.01);
-        }
-      }
-      if (bNote !== null) {
-        playPluckNote(midiToHz(bNote), (curPat.stepMs / 1000) * 3.4, 0.065, 'triangle', bgmFilter);
-      }
-      stepIdx = (stepIdx + 1) % curPat.melody.length;
-    };
-
-    tickStep();
-    bgmTimer = window.setInterval(tickStep, pat.stepMs);
-  };
-
   const playSfx = (event: string) => {
     if (!enabled || document.hidden || !event || event === 'none') return;
     const ac = ensureContext();
-    if (!ac || !masterGain) return;
+    if (!ac || !sfxGain) return;
 
     switch (event as SdvSoundEvent) {
       case 'click':
-        // Soft warm wooden button click
-        playPluckNote(360, 0.055, 0.11, 'triangle', masterGain);
-        playPluckNote(520, 0.04, 0.05, 'sine', masterGain, 0.012);
+        playPluckNote(360, 0.055, 0.11, 'triangle', sfxGain);
+        playPluckNote(520, 0.04, 0.05, 'sine', sfxGain, 0.012);
         break;
       case 'tab':
-        // Cozy parchment flip / wooden knock
-        playPluckNote(460, 0.06, 0.09, 'triangle', masterGain);
-        playPluckNote(620, 0.075, 0.07, 'sine', masterGain, 0.032);
+        playPluckNote(460, 0.06, 0.09, 'triangle', sfxGain);
+        playPluckNote(620, 0.075, 0.07, 'sine', sfxGain, 0.032);
         break;
       case 'select':
-        // Bright golden confirmation chime
-        playPluckNote(587.33, 0.09, 0.10, 'triangle', masterGain);
-        playPluckNote(880.0, 0.14, 0.09, 'sine', masterGain, 0.05);
+        playPluckNote(587.33, 0.09, 0.10, 'triangle', sfxGain);
+        playPluckNote(880.0, 0.14, 0.09, 'sine', sfxGain, 0.05);
         break;
       case 'reveal':
-        // Magical ascending Stardew harp flourish on reading reveal!
         [523.25, 659.25, 783.99, 1046.5].forEach((hz, i) => {
-          playPluckNote(hz, 0.24, 0.09, 'triangle', masterGain!, i * 0.055);
+          playPluckNote(hz, 0.24, 0.09, 'triangle', sfxGain!, i * 0.055);
         });
         break;
       case 'open':
-        playPluckNote(440, 0.08, 0.09, 'triangle', masterGain);
-        playPluckNote(659.25, 0.13, 0.08, 'sine', masterGain, 0.045);
+        playPluckNote(440, 0.08, 0.09, 'triangle', sfxGain);
+        playPluckNote(659.25, 0.13, 0.08, 'sine', sfxGain, 0.045);
         break;
       case 'close':
-        playPluckNote(523.25, 0.07, 0.08, 'triangle', masterGain);
-        playPluckNote(349.23, 0.10, 0.08, 'triangle', masterGain, 0.04);
+        playPluckNote(523.25, 0.07, 0.08, 'triangle', sfxGain);
+        playPluckNote(349.23, 0.10, 0.08, 'triangle', sfxGain, 0.04);
         break;
       case 'type': {
-        // Gentle muted wooden dialogue blip (throttled every 55ms)
         const now = performance.now();
         if (now - lastTypeTick < 55) return;
         lastTypeTick = now;
         const pitch = 500 + Math.random() * 90;
-        playPluckNote(pitch, 0.028, 0.03, 'triangle', masterGain);
+        playPluckNote(pitch, 0.028, 0.03, 'triangle', sfxGain);
         break;
       }
       default:
-        playPluckNote(440, 0.05, 0.08, 'triangle', masterGain);
+        playPluckNote(440, 0.05, 0.08, 'triangle', sfxGain);
     }
   };
 
-  // Auto-pause when tab is hidden, resume smoothly when returning
+  // Auto-pause smoothly when tab is hidden, resume cleanly when returning
   document.addEventListener('visibilitychange', () => {
     if (!ctx || !masterGain || !enabled) return;
     if (document.hidden) {
+      masterGain.gain.cancelScheduledValues(ctx.currentTime);
       masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
+      if (suspendTimer !== null) window.clearTimeout(suspendTimer);
+      suspendTimer = window.setTimeout(() => {
+        if (document.hidden && ctx && ctx.state === 'running') {
+          void ctx.suspend();
+        }
+      }, 240);
     } else {
+      if (suspendTimer !== null) {
+        window.clearTimeout(suspendTimer);
+        suspendTimer = null;
+      }
       if (ctx.state === 'suspended') void ctx.resume();
-      masterGain.gain.setTargetAtTime(0.9, ctx.currentTime, 0.2);
+      masterGain.gain.cancelScheduledValues(ctx.currentTime);
+      masterGain.gain.setTargetAtTime(0.95, ctx.currentTime, 0.22);
     }
   });
 
@@ -248,15 +251,19 @@ export function createCozyAudioEngine(initialTheme: ThemeMode): CozyAudioControl
       const ac = ensureContext();
       if (ac && masterGain) {
         if (enabled) {
+          if (suspendTimer !== null) {
+            window.clearTimeout(suspendTimer);
+            suspendTimer = null;
+          }
           masterGain.gain.cancelScheduledValues(ac.currentTime);
-          masterGain.gain.setTargetAtTime(0.9, ac.currentTime, 0.2);
+          masterGain.gain.setTargetAtTime(0.95, ac.currentTime, 0.2);
           playSfx('select');
-          stepIdx = 0;
-          startBgmTimer();
+          void startThemeBgm(theme, 1.0);
         } else {
+          activeSeq++;
           masterGain.gain.cancelScheduledValues(ac.currentTime);
           masterGain.gain.setTargetAtTime(0.0001, ac.currentTime, 0.12);
-          stopBgmTimer();
+          stopActiveBgm(0.22);
         }
       }
       return enabled;
@@ -264,8 +271,9 @@ export function createCozyAudioEngine(initialTheme: ThemeMode): CozyAudioControl
     setTheme(nextTheme: ThemeMode) {
       if (nextTheme === theme) return;
       theme = nextTheme;
-      stepIdx = 0;
-      if (enabled) startBgmTimer();
+      if (enabled) {
+        void startThemeBgm(theme, 0.9);
+      }
     },
     playSfx,
   };
