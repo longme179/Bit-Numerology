@@ -4,9 +4,16 @@ import type { ChaldeanResult, Grid3x3Data, PeakCycle } from '../engines';
  * Crisp 10x10 pixel-art artifact icons for core numbers (1..9, 10, 11, 22, 33).
  * Drawn strictly on integer pixel grids with shape-rendering="crispEdges".
  */
-const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, string> }> = {
+interface ArtifactSpec {
+  rows: string[];
+  /** Optional 2nd 10x10 pixel frame for crisp stepped internal animation */
+  altRows: string[];
+  pal: Record<string, string>;
+}
+
+const ARTIFACT_GRIDS: Record<string, ArtifactSpec> = {
   '1': {
-    // Dawn Torch
+    // Dawn Torch — flickering 2-frame pixel flame
     rows: [
       '....OO....',
       '...OGGO...',
@@ -19,10 +26,22 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       '....DD....',
       '....OO....',
     ],
+    altRows: [
+      '.....OO...',
+      '....OhGO..',
+      '...OGhGO..',
+      '...OYRO...',
+      '...ORGO...',
+      '....OO....',
+      '...OMMO...',
+      '....MM....',
+      '....DD....',
+      '....OO....',
+    ],
     pal: { O: '#44121C', G: '#FA9305', h: '#FFF0BA', R: '#D43200', Y: '#F7BA00', M: '#B14E05', D: '#853605' },
   },
   '2': {
-    // Crescent Moon Mirror
+    // Crescent Moon Mirror — shimmering moonlight & top-right star
     rows: [
       '...OOOO...',
       '..OLLLLOO.',
@@ -35,10 +54,22 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       '...OOOO...',
       '..........',
     ],
+    altRows: [
+      '...OOOO...',
+      '..OLLHLOO.',
+      '.OLLHLO.H.',
+      '.OLHHO....',
+      '.OLHHO....',
+      '.OLHLO....',
+      '.OLLHLO...',
+      '..OLLHLOO.',
+      '...OOOO...',
+      '..........',
+    ],
     pal: { O: '#44121C', L: '#63A8FF', H: '#FFF0BA' },
   },
   '3': {
-    // Golden Quill
+    // Golden Quill — sparkling feather tip & ink nib glint
     rows: [
       '......OOO.',
       '.....OGHO.',
@@ -51,10 +82,22 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       'OO........',
       '..........',
     ],
+    altRows: [
+      '......OOO.',
+      '.....OHHO.',
+      '....OHGGO.',
+      '...OGHGO..',
+      '..OGBGO...',
+      '..OBBO....',
+      '.OMMO.....',
+      '.ODO......',
+      'OH........',
+      '..........',
+    ],
     pal: { O: '#44121C', H: '#FFF0BA', G: '#F7BA00', B: '#FA9305', M: '#B14E05', D: '#5B2B2A' },
   },
   '4': {
-    // Cornerstone Cube
+    // Cornerstone Cube — diagonal chiseled stone glint
     rows: [
       '..OOOOOO..',
       '.OHHHHHHO.',
@@ -67,10 +110,22 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       '.OOOOOOOO.',
       '..........',
     ],
+    altRows: [
+      '..OOOOOO..',
+      '.OHHHHHHO.',
+      'OOBBHHBBBO',
+      'OBMMHHMMBO',
+      'OBMDDHDMBO',
+      'OBMDDDDMBO',
+      'OBMMMMMMBO',
+      'OODDDDDDOO',
+      '.OOOOOOOO.',
+      '..........',
+    ],
     pal: { O: '#44121C', H: '#FFE5BA', B: '#DC7B05', M: '#B14E05', D: '#853605' },
   },
   '5': {
-    // Wind Compass
+    // Wind Compass — live twitching magnetic needle
     rows: [
       '....OO....',
       '...ORRO...',
@@ -83,10 +138,22 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       '...OBBO...',
       '....OO....',
     ],
+    altRows: [
+      '....OO....',
+      '...ORRO...',
+      '.OOORROOO.',
+      'OLLLLLRLLO',
+      'OLLHGGHLLO',
+      'OLLHGGBLLO',
+      'OLLLLLLLLO',
+      '.OOOBBOOO.',
+      '...OBBO...',
+      '....OO....',
+    ],
     pal: { O: '#44121C', R: '#D43200', L: '#FFE4B3', H: '#FFF0BA', G: '#F7BA00', B: '#4877BA' },
   },
   '6': {
-    // Hearth Lantern
+    // Hearth Lantern — cozy flickering candle core
     rows: [
       '...OOOO...',
       '..OMMMMO..',
@@ -99,10 +166,22 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       '...OOOO...',
       '..........',
     ],
+    altRows: [
+      '...OOOO...',
+      '..OMMMMO..',
+      '.OOHHHHOO.',
+      '.OHGYYGHO.',
+      '.OHYHHYHO.',
+      '.OHGYYGHO.',
+      '.OOMMMMOO.',
+      '..ODDDDO..',
+      '...OOOO...',
+      '..........',
+    ],
     pal: { O: '#44121C', M: '#B14E05', D: '#853605', H: '#FFF0BA', G: '#FA9305', Y: '#F7BA00' },
   },
   '7': {
-    // Knowledge Lens
+    // Knowledge Lens — glass reflection sweep
     rows: [
       '..OOOO....',
       '.OBHHBO...',
@@ -115,10 +194,22 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       '........OO',
       '..........',
     ],
+    altRows: [
+      '..OOOO....',
+      '.OBBLBO...',
+      'OBLHHLBO..',
+      'OBLLHHBO..',
+      '.OBBBBO...',
+      '..OOOOOO..',
+      '......OMO.',
+      '.......OMO',
+      '........OO',
+      '..........',
+    ],
     pal: { O: '#44121C', B: '#4877BA', H: '#FFF0BA', L: '#63A8FF', M: '#B14E05' },
   },
   '8': {
-    // Golden Crown / Scale
+    // Golden Crown — center ruby pulse & alternating crown peaks
     rows: [
       '..........',
       '.OO.OO.OO.',
@@ -131,10 +222,22 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       '..........',
       '..........',
     ],
+    altRows: [
+      '..........',
+      '.OO.OO.OO.',
+      'OHGOHGOGGO',
+      'OGGGHHGGGO',
+      'OGGGGGGGGO',
+      'OBBBHHBBBO',
+      'OMMMMMMMMO',
+      '.OOOOOOOO.',
+      '..........',
+      '..........',
+    ],
     pal: { O: '#44121C', G: '#F7BA00', H: '#FFF0BA', B: '#FA9305', R: '#D43200', M: '#B14E05' },
   },
   '9': {
-    // Beacon Star
+    // Beacon Star — alternating starlight rays
     rows: [
       '....OO....',
       '...OHGO...',
@@ -147,10 +250,22 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       '.OO....OO.',
       '..........',
     ],
+    altRows: [
+      '....OO....',
+      '...OGHO...',
+      '.OOOHHOOO.',
+      'OGGHHGGHGO',
+      '.OGGHHGGO.',
+      '..OGGGGO..',
+      '.OHGOOGHO.',
+      '.OGO..OGO.',
+      '.OO....OO.',
+      '..........',
+    ],
     pal: { O: '#44121C', H: '#FFF0BA', G: '#F7BA00' },
   },
   '10': {
-    // Sun Wheel
+    // Sun Wheel — alternating solar rays & warm core pulse
     rows: [
       '....OO....',
       '.O.OGGO.O.',
@@ -163,10 +278,22 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       '....OO....',
       '..........',
     ],
+    altRows: [
+      '....OO....',
+      '.H.OGGO.H.',
+      '..OGYYGO..',
+      '.OGYHHYGO.',
+      'OOGHYYHGOO',
+      '.OGYHHYGO.',
+      '..OGYYGO..',
+      '.H.OGGO.H.',
+      '....OO....',
+      '..........',
+    ],
     pal: { O: '#44121C', G: '#FA9305', H: '#FFF0BA', Y: '#F7BA00' },
   },
   '11': {
-    // Light Crystal
+    // Light Crystal — crystalline white facet sparkle
     rows: [
       '....OO....',
       '...OHHO...',
@@ -179,10 +306,22 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       '..........',
       '..........',
     ],
+    altRows: [
+      '....OO....',
+      '...OWWO...',
+      '..OLLWLO..',
+      '.OLWLLWLO.',
+      '.OHLWWLHO.',
+      '..OBLLBO..',
+      '...OBBO...',
+      '....OO....',
+      '..........',
+      '..........',
+    ],
     pal: { O: '#44121C', H: '#FFF0BA', L: '#63A8FF', W: '#FFFFFF', B: '#4877BA' },
   },
   '22': {
-    // Royal Blueprint Scroll
+    // Royal Blueprint Scroll — shimmering golden glyph lines
     rows: [
       '.OOOOOOOO.',
       'OHBBBBBBHO',
@@ -195,13 +334,37 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
       '..........',
       '..........',
     ],
+    altRows: [
+      '.OOOOOOOO.',
+      'OHBBBBBBHO',
+      'OBLHHHHLBO',
+      'OBHLLLLHBO',
+      'OBHLLHHBBO',
+      'OBLHHHHLBO',
+      'OHBBBBBBHO',
+      '.OOOOOOOO.',
+      '..........',
+      '..........',
+    ],
     pal: { O: '#44121C', H: '#FFF0BA', B: '#4877BA', L: '#63A8FF' },
   },
   '33': {
-    // Sprout of Hope
+    // Sprout of Hope — swaying sunlit leaf highlight & dewdrop glint
     rows: [
       '..OO..OO..',
       '.OGGOOGGO.',
+      '.OGhGGhGO.',
+      '..OOGGOO..',
+      '....OO....',
+      '...ODDO...',
+      '..ODMMDO..',
+      '..OOOOOO..',
+      '..........',
+      '..........',
+    ],
+    altRows: [
+      '..OO..OO..',
+      '.OhGOOhGO.',
       '.OGhGGhGO.',
       '..OOGGOO..',
       '....OO....',
@@ -218,15 +381,32 @@ const ARTIFACT_GRIDS: Record<string, { rows: string[]; pal: Record<string, strin
 export function renderArtifactSvg(value: number | string, sizePx = 48): string {
   const key = String(value).replace('/4', '');
   const spec = ARTIFACT_GRIDS[key] ?? ARTIFACT_GRIDS['1'];
-  const rects: string[] = [];
-  spec.rows.forEach((row, y) => {
-    [...row].forEach((ch, x) => {
-      if (ch !== '.' && spec.pal[ch]) {
-        rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${spec.pal[ch]}"/>`);
+  const baseRects: string[] = [];
+  const frameARects: string[] = [];
+  const frameBRects: string[] = [];
+
+  for (let y = 0; y < spec.rows.length; y++) {
+    const rowA = spec.rows[y] ?? '';
+    const rowB = spec.altRows[y] ?? rowA;
+    for (let x = 0; x < rowA.length; x++) {
+      const chA = rowA[x] ?? '.';
+      const chB = rowB[x] ?? '.';
+      if (chA === chB) {
+        if (chA !== '.' && spec.pal[chA]) {
+          baseRects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${spec.pal[chA]}"/>`);
+        }
+      } else {
+        if (chA !== '.' && spec.pal[chA]) {
+          frameARects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${spec.pal[chA]}"/>`);
+        }
+        if (chB !== '.' && spec.pal[chB]) {
+          frameBRects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${spec.pal[chB]}"/>`);
+        }
       }
-    });
-  });
-  return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 10 10" shape-rendering="crispEdges" class="sdv-pixelated" aria-hidden="true">${rects.join('')}</svg>`;
+    }
+  }
+
+  return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 10 10" shape-rendering="crispEdges" class="sdv-pixelated bn-artifact-svg" aria-hidden="true">${baseRects.join('')}<g class="bn-art-frame-a">${frameARects.join('')}</g><g class="bn-art-frame-b">${frameBRects.join('')}</g></svg>`;
 }
 
 /**

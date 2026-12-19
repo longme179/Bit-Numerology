@@ -58,6 +58,27 @@ interface ShootingStar {
   maxLife: number;
 }
 
+interface SunMote {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  phase: number;
+}
+
+// Measured native 480x270 pixel coordinates of cottage window panes (attic, main, door)
+const CABIN_WINDOW_PANES: ReadonlyArray<readonly [number, number, number, number]> = [
+  [86, 181, 2, 2], // Attic TL
+  [89, 181, 2, 2], // Attic TR
+  [86, 184, 2, 2], // Attic BL
+  [89, 184, 2, 2], // Attic BR
+  [76, 197, 2, 2], // Front window TL
+  [79, 197, 2, 2], // Front window TR
+  [76, 200, 2, 2], // Front window BL
+  [79, 200, 2, 2], // Front window BR
+  [90, 198, 2, 2], // Cottage door glass
+];
+
 export interface AmbientCanvasController {
   setTheme: (theme: ThemeMode) => void;
   destroy: () => void;
@@ -83,6 +104,7 @@ export function initAmbientCanvas(canvas: HTMLCanvasElement, initialTheme: Theme
   let smoke: SmokeParticle[] = [];
   let birds: BirdEntity[] = [];
   let stars: TwinkleStar[] = [];
+  let sunMotes: SunMote[] = [];
   let shootingStar: ShootingStar | null = null;
   let shootCooldown = 55;
   let smokeTimer = 0;
@@ -101,6 +123,7 @@ export function initAmbientCanvas(canvas: HTMLCanvasElement, initialTheme: Theme
     smoke = [];
     birds = [];
     stars = [];
+    sunMotes = [];
     shootingStar = null;
 
     if (theme === 'day') {
@@ -122,6 +145,15 @@ export function initAmbientCanvas(canvas: HTMLCanvasElement, initialTheme: Theme
         { x: 72, y: 36, vx: 0.42, wingPhase: 1.5 },
         { x: 290, y: 54, vx: 0.36, wingPhase: 0.8 },
       ];
+      for (let i = 0; i < 12; i++) {
+        sunMotes.push({
+          x: rand(12, 210),
+          y: rand(14, 150),
+          vx: rand(0.12, 0.24),
+          vy: rand(0.08, 0.18),
+          phase: rand(0, Math.PI * 2),
+        });
+      }
     } else if (theme === 'dusk') {
       const cols = ['#FA9305', '#F7BA00', '#E87A54', '#FFD284', '#D95B43'];
       for (let i = 0; i < 15; i++) {
@@ -224,8 +256,47 @@ export function initAmbientCanvas(canvas: HTMLCanvasElement, initialTheme: Theme
       smoke = nextSmoke;
     }
 
-    // 2. Distant flapping pixel birds (Day)
+    // 1b. Cozy hearth fireplace window glow (Dusk & Night) on measured cabin window panes
+    if (theme === 'dusk' || theme === 'night') {
+      const flickerWave = Math.sin(tick * 0.22) * 0.55 + Math.sin(tick * 0.51 + 1.3) * 0.45;
+      // Quantize into 3 crisp retro ember levels (zero blur)
+      const level = flickerWave > 0.35 ? 2 : flickerWave > -0.25 ? 1 : 0;
+      const paneColors =
+        theme === 'night'
+          ? ['rgba(250, 147, 5, 0.52)', 'rgba(247, 186, 0, 0.72)', 'rgba(255, 240, 186, 0.86)']
+          : ['rgba(250, 147, 5, 0.28)', 'rgba(247, 186, 0, 0.44)', 'rgba(255, 240, 186, 0.62)'];
+      const spillAlpha = theme === 'night' ? (level === 2 ? 0.22 : 0.14) : level === 2 ? 0.14 : 0.08;
+
+      ctx.fillStyle = `rgba(250, 147, 5, ${spillAlpha})`;
+      ctx.fillRect(85, 180, 7, 7);
+      ctx.fillRect(75, 196, 7, 7);
+
+      ctx.fillStyle = paneColors[level];
+      for (const [wx, wy, ww, wh] of CABIN_WINDOW_PANES) {
+        ctx.fillRect(wx, wy, ww, wh);
+      }
+      if (level === 2) {
+        ctx.fillStyle = 'rgba(255, 248, 214, 0.75)';
+        ctx.fillRect(87, 184, 1, 1);
+        ctx.fillRect(77, 200, 1, 1);
+      }
+    }
+
+    // 2. Distant flapping pixel birds & soft sunbeam dust motes (Day)
     if (theme === 'day') {
+      for (const m of sunMotes) {
+        m.phase += 0.09;
+        m.x += m.vx;
+        m.y += m.vy + Math.sin(m.phase) * 0.08;
+        if (m.x > 240 || m.y > 165) {
+          m.x = rand(8, 175);
+          m.y = rand(8, 88);
+        }
+        const alpha = 0.24 + (Math.sin(m.phase) * 0.5 + 0.5) * 0.34;
+        ctx.fillStyle = `rgba(255, 248, 214, ${alpha.toFixed(2)})`;
+        ctx.fillRect(Math.round(m.x), Math.round(m.y), 1, 1);
+      }
+
       ctx.fillStyle = '#2F5B78';
       for (const b of birds) {
         b.x += b.vx;

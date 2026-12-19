@@ -1,3 +1,4 @@
+import { renderArtifactSvg } from '../src/charts/pixel-charts';
 import { buildAiPrompts } from '../src/content/prompts';
 import { parseShareUrl } from '../src/ui/url-share';
 import { describe, expect, it } from 'vitest';
@@ -459,5 +460,15 @@ describe('7. Love & Couple Compatibility Engine', () => {
     expect(promptsCouple[4].content).toContain('HỒ SƠ NGƯỜI ẤY');
     expect(promptsCouple[4].content).toContain('Trần Minh Khang');
     expect(promptsCouple[4].content).toContain('KHÔNG phán chia tay');
+  });
+
+  it('renders crisp 2-frame pixel SVG markup for all 13 numerology artifacts', () => {
+    const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, '22/4', 33];
+    for (const k of keys) {
+      const svg = renderArtifactSvg(k, 56);
+      expect(svg).toContain('bn-artifact-svg');
+      expect(svg).toContain('<g class="bn-art-frame-a"><rect');
+      expect(svg).toContain('<g class="bn-art-frame-b"><rect');
+    }
   });
 });

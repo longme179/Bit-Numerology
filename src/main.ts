@@ -759,7 +759,7 @@ function renderLoveTab(r: FullReading) {
                       <rect x="4" y="5" width="2" height="1" fill="#5B2B2A"/>
                       <rect x="7" y="5" width="1" height="1" fill="#5B2B2A"/>
                       <rect x="2" y="7" width="1" height="1" fill="#5B2B2A"/>
-                      <rect x="4" y="7" width="2" height="1" fill="#FA9305"/>
+                      <rect x="4" y="7" width="2" height="1" fill="#FA9305" class="bn-cal-day"/>
                     </svg>
                   </button>
                 </div>
@@ -1683,7 +1683,6 @@ function boot() {
   setSdvSoundHandler((ev: string) => audioEngine?.playSfx(ev));
 
   const audioToggleBtn = document.getElementById('btn-audio-toggle') as HTMLButtonElement | null;
-  const audioIconEl = document.getElementById('icon-audio-state') as HTMLImageElement | null;
   audioToggleBtn?.addEventListener('click', () => {
     if (!audioEngine) return;
     const on = audioEngine.toggle();
@@ -1693,7 +1692,6 @@ function boot() {
     audioToggleBtn.title = on
       ? 'Tắt nhạc nền & hiệu ứng âm thanh (SFX)'
       : 'Bật nhạc nền & hiệu ứng âm thanh (SFX)';
-    if (audioIconEl) audioIconEl.src = on ? './icon-sound-on.png' : './icon-sound-off.png';
     showToast(on ? 'Đã bật nhạc nền & âm thanh hiệu ứng' : 'Đã tắt âm thanh');
   });
 
