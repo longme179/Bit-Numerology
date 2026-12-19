@@ -4,14 +4,14 @@ export type SdvSoundEvent = 'click' | 'tab' | 'select' | 'open' | 'close' | 'rev
 
 interface BgmTrackSpec {
   url: string;
-  loopDuration: number; // Exact 32-bar musical loop length in seconds
+  loopDuration: number; // Exact seamless musical loop length in seconds
 }
 
-// Studio-rendered Still Frost winter-stillness BGM per theme (lazy-loaded on user toggle)
+// Studio-rendered FluidSynth seasonal BGM per theme (lazy-loaded on user toggle)
 const BGM_TRACKS: Record<ThemeMode, BgmTrackSpec> = {
-  day: { url: './audio/bgm-day.mp3', loopDuration: 101.0526 },
-  dusk: { url: './audio/bgm-dusk.mp3', loopDuration: 109.7143 },
-  night: { url: './audio/bgm-night.mp3', loopDuration: 116.3636 },
+  day: { url: './audio/bgm-day.mp3', loopDuration: 97.6271 },
+  dusk: { url: './audio/bgm-dusk.mp3', loopDuration: 99.3103 },
+  night: { url: './audio/bgm-night.mp3', loopDuration: 105.2055 },
 };
 
 // Standard LAME MP3 encoder priming delay (~1152 samples @ 44.1 kHz)
@@ -58,7 +58,7 @@ export function createCozyAudioEngine(initialTheme: ThemeMode): CozyAudioControl
         sfxGain.connect(masterGain);
 
         bgmBus = ctx.createGain();
-        bgmBus.gain.value = 0.42; // 67% of initial 0.62 BGM gain
+        bgmBus.gain.value = 0.25; // 40% of initial 0.62 BGM gain
         bgmBus.connect(masterGain);
       }
       if (ctx.state === 'suspended') {
