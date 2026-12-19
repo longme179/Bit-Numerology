@@ -121,10 +121,6 @@
   animation: bn-pixel-bob 2.6s steps(2, end) infinite;
 }
 
-.bn-brand__logo:hover {
-  animation: bn-pixel-bob 0.7s steps(2, end) infinite;
-}
-
 .bn-caret {
   display: inline-block;
   margin-left: 2px;
@@ -144,19 +140,190 @@
   animation: bn-step-pop 90ms steps(2, end);
 }
 
+/* ==========================================================================
+   Layer 3B: Subtle UI Element Idle Animations (Pure CSS, Zero JS, Stepped)
+   Cozy preset: glints rest still ~80-88% of each cycle; integer pixel steps.
+   ========================================================================== */
+@keyframes bn-idle-float-sm {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes bn-audio-pulse {
+  0%, 100% {
+    transform: translateY(0);
+    filter: brightness(1);
+  }
+  50% {
+    transform: translateY(-1px);
+    filter: brightness(1.14);
+  }
+}
+
+@keyframes bn-periodic-glint {
+  0%, 84%, 100% {
+    transform: translateY(0);
+    filter: brightness(1);
+  }
+  88% {
+    transform: translateY(-1px);
+    filter: brightness(1.24);
+  }
+  94% {
+    transform: translateY(0);
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes bn-gold-outline-breathe {
+  0%, 100% {
+    outline-color: var(--sdv-gold-bright);
+  }
+  50% {
+    outline-color: var(--sdv-parchment-highlight);
+  }
+}
+
+@keyframes bn-crest-glint {
+  0%, 86%, 100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  90%, 94% {
+    box-shadow: inset 0 0 0 var(--sdv-px) rgba(255, 240, 186, 0.45);
+  }
+}
+
+/* Energy bar sheen rests off-left ~76% of cycle, then glides across in crisp steps */
+@keyframes bn-bar-sheen {
+  0%, 76% {
+    background-position: -45% 0;
+  }
+  100% {
+    background-position: 145% 0;
+  }
+}
+
+@keyframes bn-y-outline-pulse {
+  0%, 100% {
+    outline-color: var(--sdv-danger);
+  }
+  50% {
+    outline-color: var(--sdv-wood-bright);
+  }
+}
+
+@keyframes bn-day-selected-pulse {
+  0%, 100% {
+    background-color: var(--sdv-wood-bright);
+  }
+  50% {
+    background-color: var(--sdv-wood-glint);
+  }
+}
+
+@keyframes bn-toast-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Header & Persistent HUD */
+.bn-brand__logo {
+  animation: bn-idle-float-sm 3.6s steps(2, end) infinite;
+}
+
+.bn-brand__logo:hover {
+  animation: bn-pixel-bob 0.7s steps(2, end) infinite;
+}
+
+.bn-audio-btn[aria-pressed="true"] .bn-audio-btn__icon {
+  animation: bn-audio-pulse 1.2s steps(2, end) infinite;
+}
+
+.bn-floating-btn__coin {
+  animation: bn-periodic-glint 5.4s steps(1, end) infinite;
+}
+
+/* Primary CTA Star & Selected School Card */
+.bn-form-actions button[type="submit"] .sdv-icon--star {
+  animation: bn-periodic-glint 4.2s steps(1, end) infinite;
+}
+
+.bn-sys-card.is-selected {
+  animation: bn-gold-outline-breathe 2.8s steps(2, end) infinite;
+}
+
+/* Results Crest, Energy Bars, Special Y-Chip & Datepicker */
+.bn-hero__crest {
+  animation: bn-crest-glint 4.8s steps(1, end) infinite;
+}
+
+/* Clip at border-box because .sdv-bar-fill fills height via 2px art border-image */
+.sdv-progress__fill:not([data-empty="true"]) {
+  position: relative;
+  clip-path: inset(0);
+}
+
+.sdv-progress__fill:not([data-empty="true"])::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--sdv-px)) calc(-2 * var(--sdv-px));
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 240, 186, 0.42) 40%,
+    rgba(255, 240, 186, 0.42) 60%,
+    transparent 100%
+  );
+  background-size: 32% 100%;
+  background-repeat: no-repeat;
+  background-position: -45% 0;
+  pointer-events: none;
+  animation: bn-bar-sheen 4.6s steps(10, end) infinite;
+}
+
+.bn-letter-chip.is-y {
+  animation: bn-y-outline-pulse 2.6s steps(2, end) infinite;
+}
+
+.bn-dp__day.is-selected {
+  animation: bn-day-selected-pulse 2.4s steps(2, end) infinite;
+}
+
+.bn-dp__toggle:hover svg {
+  transform: translateY(-1px);
+}
+
+/* Consistent 2-step Pop Entrance for Datepicker Popover & Toast */
+.bn-dp__popover:not([hidden]) {
+  animation: bn-step-pop 90ms steps(2, end);
+}
+
+.bn-toast:not([hidden]) {
+  animation: bn-toast-pop 90ms steps(2, end);
+}
+
 /* Accessibility: honor OS Reduced Motion automatically */
 @media (prefers-reduced-motion: reduce) {
   .bn-ambient-canvas,
-  .bn-pointer-canvas {
+  .bn-pointer-canvas,
+  .sdv-progress__fill::after {
     display: none !important;
   }
-  .bn-flow-line,
-  .bn-node-current,
-  .bn-hero__crest svg,
-  .bn-brand__logo:hover,
-  .bn-caret,
-  .sdv-tabpanel:not([hidden]),
-  .sdv-modal-backdrop:not([hidden]) .sdv-modal {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

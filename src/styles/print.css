@@ -93,4 +93,15 @@
   .sdv-bar-fill--green { background: #48B221 !important; }
   .sdv-bar-fill--gold  { background: #FA9305 !important; }
   .sdv-bar-fill--red   { background: #D43200 !important; }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .sdv-progress__fill::after {
+    display: none !important;
+  }
 }
