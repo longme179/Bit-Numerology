@@ -58,7 +58,7 @@ export function createCozyAudioEngine(initialTheme: ThemeMode): CozyAudioControl
         sfxGain.connect(masterGain);
 
         bgmBus = ctx.createGain();
-        bgmBus.gain.value = 0.62;
+        bgmBus.gain.value = 0.42; // 67% of initial 0.62 BGM gain
         bgmBus.connect(masterGain);
       }
       if (ctx.state === 'suspended') {
