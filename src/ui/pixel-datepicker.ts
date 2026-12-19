@@ -64,8 +64,10 @@ export function initPixelDatePicker(
     const daysInMonth = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
 
     const years: number[] = [];
-    const minYear = Math.min(1920, viewYear);
-    const maxYear = Math.max(new Date().getFullYear(), viewYear);
+    const safeViewYear = Math.min(2100, Math.max(1900, viewYear));
+    viewYear = safeViewYear;
+    const minYear = Math.max(1900, Math.min(1920, safeViewYear));
+    const maxYear = Math.min(2100, Math.max(new Date().getFullYear(), safeViewYear));
     for (let y = maxYear; y >= minYear; y--) years.push(y);
 
     const cells: string[] = [];
@@ -210,7 +212,10 @@ export function initPixelDatePicker(
 
   return {
     setIsoDate: (iso: string) => {
-      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) syncInputs(iso, false);
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? '').trim());
+      if (!m) return;
+      const y = Number(m[1]);
+      if (y >= 1900 && y <= 2100) syncInputs(iso.trim(), false);
     },
     getIsoDate: () => {
       const parsed = parseDisplayToIso(displayInput.value);

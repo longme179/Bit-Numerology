@@ -91,12 +91,13 @@ let partnerDraft = {
 let partnerReading: FullReading | null = null;
 let coupleExpanded = false;
 
-function esc(str: string): string {
-  return str
+function esc(str: unknown): string {
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 let toastTimer: number | undefined;
@@ -494,7 +495,7 @@ function renderChartsTab(r: FullReading) {
           <p class="sdv-body-text"><strong>Sức Mạnh Tiềm Thức (Subconscious Self):</strong> <strong>${m.subconsciousSelf} / 9</strong></p>
           <hr class="sdv-divider"/>
           <p class="sdv-body-text"><strong>Cầu Nối Đường Đời ↔ Sứ Mệnh:</strong> ${m.bridges.lifePathExpression}</p>
-          <p class="sdv-body-text"><strong>Cầu Nối Linh Hồn ↔ Nhân Cách:</strong> ${m.bridges.soulPersonality}</p>
+          <p class="sdv-body-text"><strong>Cầu Nối Linh Hồn ↔ Nhân Cách:</strong> ${m.bridges.soulPersonality === null ? 'Không xác định (thiếu nguyên âm/phụ âm)' : m.bridges.soulPersonality}</p>
         </div>
       </div>
 
@@ -732,22 +733,22 @@ function renderLoveTab(r: FullReading) {
           <div class="bn-form-grid">
             <div class="sdv-field">
               <label class="sdv-label" for="partner-family">Họ &amp; Tên đệm Người Ấy *</label>
-              <input id="partner-family" type="text" class="sdv-9slice sdv-frame-input sdv-input" placeholder="VD: Trần Minh" value="${esc(partnerDraft.familyMiddleName)}" required />
+              <input id="partner-family" type="text" maxlength="80" class="sdv-9slice sdv-frame-input sdv-input" placeholder="VD: Trần Minh" value="${esc(partnerDraft.familyMiddleName)}" required />
             </div>
             <div class="sdv-field">
               <label class="sdv-label" for="partner-given">Tên chính Người Ấy *</label>
-              <input id="partner-given" type="text" class="sdv-9slice sdv-frame-input sdv-input" placeholder="VD: Khang" value="${esc(partnerDraft.givenName)}" required />
+              <input id="partner-given" type="text" maxlength="40" class="sdv-9slice sdv-frame-input sdv-input" placeholder="VD: Khang" value="${esc(partnerDraft.givenName)}" required />
             </div>
             <div class="sdv-field">
               <label class="sdv-label" for="partner-nick">Biệt danh Người Ấy (tùy chọn, dùng cho Chaldean)</label>
-              <input id="partner-nick" type="text" class="sdv-9slice sdv-frame-input sdv-input" placeholder="Có thể để trống" value="${esc(partnerDraft.nickname)}" />
+              <input id="partner-nick" type="text" maxlength="60" class="sdv-9slice sdv-frame-input sdv-input" placeholder="Có thể để trống" value="${esc(partnerDraft.nickname)}" />
             </div>
             <div class="sdv-field">
               <label class="sdv-label" for="partner-dob-display">Ngày sinh Người Ấy * (DD/MM/YYYY)</label>
               <div class="bn-dp">
                 <input id="partner-dob" type="hidden" value="${esc(partnerDraft.birthDate)}" />
                 <div class="bn-dp__control">
-                  <input id="partner-dob-display" type="text" inputmode="numeric" class="sdv-9slice sdv-frame-input sdv-input" placeholder="DD/MM/YYYY" autocomplete="off" required />
+                  <input id="partner-dob-display" type="text" maxlength="10" inputmode="numeric" class="sdv-9slice sdv-frame-input sdv-input" placeholder="DD/MM/YYYY" autocomplete="off" required />
                   <button id="btn-partner-dob-picker" type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn bn-dp__toggle" aria-label="Mở lịch chọn ngày sinh Người Ấy" title="Chọn ngày sinh trên lịch pixel">
                     <svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" class="sdv-pixelated" aria-hidden="true">
                       <rect x="2" y="0" width="1" height="2" fill="#44121C"/>
@@ -967,9 +968,9 @@ function renderLoveTab(r: FullReading) {
       e.preventDefault();
       const errEl = document.getElementById('partner-form-error');
       try {
-        const fam = (document.getElementById('partner-family') as HTMLInputElement).value.trim();
-        const giv = (document.getElementById('partner-given') as HTMLInputElement).value.trim();
-        const nick = (document.getElementById('partner-nick') as HTMLInputElement).value.trim();
+        const fam = (document.getElementById('partner-family') as HTMLInputElement).value.trim().slice(0, 80);
+        const giv = (document.getElementById('partner-given') as HTMLInputElement).value.trim().slice(0, 40);
+        const nick = (document.getElementById('partner-nick') as HTMLInputElement).value.trim().slice(0, 60);
         const dob = partnerDatePicker ? partnerDatePicker.getIsoDate() : partnerDraft.birthDate;
         partnerDraft = { familyMiddleName: fam, givenName: giv, nickname: nick, birthDate: dob };
         partnerReading = computeFullReading({
@@ -1255,6 +1256,7 @@ function renderPromptsTab(r: FullReading) {
       <input
         id="ai-question-input"
         type="text"
+        maxlength="500"
         class="sdv-9slice sdv-frame-input sdv-input"
         placeholder="VD: Năm nay mình có nên chuyển hướng sang công việc sáng tạo độc lập không?"
         value="${esc(userQuestionDraft)}"
@@ -1275,9 +1277,9 @@ function renderPromptsTab(r: FullReading) {
             <button type="button" class="sdv-9slice sdv-frame-btn-amber sdv-btn" data-copy-prompt="${p.id}">
               Copy Prompt
             </button>
-            <a class="sdv-9slice sdv-frame-btn sdv-btn" style="text-decoration:none;" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
-            <a class="sdv-9slice sdv-frame-btn sdv-btn" style="text-decoration:none;" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
-            <a class="sdv-9slice sdv-frame-btn sdv-btn" style="text-decoration:none;" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
+            <a class="sdv-9slice sdv-frame-btn sdv-btn" style="text-decoration:none;" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+            <a class="sdv-9slice sdv-frame-btn sdv-btn" style="text-decoration:none;" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini</a>
+            <a class="sdv-9slice sdv-frame-btn sdv-btn" style="text-decoration:none;" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude</a>
           </div>
         </article>`
         )
@@ -1488,9 +1490,9 @@ function renderSaveSlots() {
 }
 
 function readFormInput() {
-  const familyMiddleName = (document.getElementById('inp-family') as HTMLInputElement).value.trim();
-  const givenName = (document.getElementById('inp-given') as HTMLInputElement).value.trim();
-  const nickname = (document.getElementById('inp-nick') as HTMLInputElement).value.trim();
+  const familyMiddleName = (document.getElementById('inp-family') as HTMLInputElement).value.trim().slice(0, 80);
+  const givenName = (document.getElementById('inp-given') as HTMLInputElement).value.trim().slice(0, 40);
+  const nickname = (document.getElementById('inp-nick') as HTMLInputElement).value.trim().slice(0, 60);
   const birthDate = datePicker
     ? datePicker.getIsoDate()
     : (document.getElementById('inp-dob') as HTMLInputElement).value.trim();
@@ -1665,7 +1667,7 @@ function boot() {
     }
   });
 
-  // Load shared URL state if present; otherwise auto-calculate initial sample profile!
+  // Load shared URL state if present; migrate legacy ?query links to #hash cleanly
   const shared = parseShareUrl();
   if (shared) {
     (document.getElementById('inp-family') as HTMLInputElement).value = shared.input.familyMiddleName;
@@ -1675,6 +1677,13 @@ function boot() {
     datePicker?.setIsoDate(shared.input.birthDate);
     (document.getElementById('inp-yrule') as HTMLSelectElement).value = shared.input.yRule ?? 'decoz';
     activeSystem = shared.system;
+    if (window.location.search) {
+      try {
+        window.history.replaceState(null, '', buildShareUrl(shared));
+      } catch {
+        // Ignore history restrictions in sandboxed environments
+      }
+    }
   }
 
   renderSaveSlots();

@@ -125,7 +125,7 @@ export interface ModernResult {
   subconsciousSelf: number;
   bridges: {
     lifePathExpression: number;
-    soulPersonality: number;
+    soulPersonality: number | null;
   };
   karmicDebts: Array<{ code: '13/4' | '14/5' | '16/7' | '19/1'; source: string }>;
   periodCycles: PeriodCycle[];

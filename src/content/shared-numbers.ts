@@ -142,8 +142,20 @@ export const NUMBER_ARCHETYPES: Record<string, NumberArchetype> = {
   },
 };
 
+const EMPTY_ARCHETYPE: NumberArchetype = {
+  key: '0',
+  title: 'Chưa xác định (Không có chữ cái thuộc nhóm này)',
+  artifactName: 'Trang Giấy Trắng',
+  keywords: ['Trống', 'Trung tính', 'Mở rộng'],
+  summary: 'Họ tên hiện tại không chứa chữ cái thuộc nhóm cần rút gọn (ví dụ thiếu nguyên âm hoặc phụ âm).',
+  strengths: 'Không áp đặt nhãn số khi dữ liệu đầu vào rỗng.',
+  growth: 'Kiểm tra lại họ tên đầy đủ hoặc chế độ quy tắc chữ Y nếu muốn phân tích nhóm chữ này.',
+  careerHint: 'Chưa áp dụng.',
+};
+
 export function getArchetype(value: number | string): NumberArchetype {
   const key = String(value).replace('/4', '');
+  if (key === '0') return EMPTY_ARCHETYPE;
   return NUMBER_ARCHETYPES[key] ?? NUMBER_ARCHETYPES['1'];
 }
 

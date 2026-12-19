@@ -142,13 +142,16 @@ export function reduceSingle(n: number): number {
 }
 
 export function parseIsoDate(iso: string): ParsedDate {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? '').trim());
   if (!match) {
     throw new Error(`Ngày không hợp lệ (cần định dạng YYYY-MM-DD): "${iso}"`);
   }
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
+  if (year < 1800 || year > 2100) {
+    throw new Error(`Năm phải nằm trong khoảng 1800–2100: "${iso}"`);
+  }
   const dt = new Date(Date.UTC(year, month - 1, day));
   if (
     dt.getUTCFullYear() !== year ||

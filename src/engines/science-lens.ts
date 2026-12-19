@@ -192,7 +192,28 @@ export function computeExactAge(birthIso: string, refIso: string): number {
 }
 
 export function computeDevelopmentalStage(birthIso: string, refIso: string): DevelopmentalStageInfo {
+  const b = parseIsoDate(birthIso);
+  const r = parseIsoDate(refIso);
+  const isFuture =
+    b.year > r.year ||
+    (b.year === r.year && b.month > r.month) ||
+    (b.year === r.year && b.month === r.month && b.day > r.day);
   const age = computeExactAge(birthIso, refIso);
+
+  if (isFuture) {
+    return {
+      age: 0,
+      stageTitleVi: 'Ngày sinh trong tương lai (dự sinh — chưa sinh)',
+      frameworkVi: 'Cảnh báo mốc thời gian thực tế',
+      focusVi:
+        'Ngày sinh được nhập lớn hơn ngày mốc hiện tại (thường dùng khi tra cứu ngày dự sinh cho em bé). Khung tâm lý học phát triển theo độ tuổi thực chỉ áp dụng sau khi chào đời.',
+      narrativePromptsVi: [
+        'Môi trường gia đình ấm áp và nhịp sinh hoạt nào bạn mong muốn chuẩn bị cho bé trong những năm đầu đời?',
+        'Những giá trị sống cốt lõi nào gia đình muốn làm gương cho con?',
+      ],
+      citation: 'Mốc ngày thực tế; Erikson (1968)',
+    };
+  }
 
   if (age < 18) {
     return {

@@ -231,7 +231,10 @@ export function calculateModern(input: BirthInput, refIso: string): ModernResult
 
   const bridges = {
     lifePathExpression: Math.abs(lifePath.base - expression.base),
-    soulPersonality: Math.abs(soulUrge.base - personality.base),
+    soulPersonality:
+      soulUrge.value === 0 || personality.value === 0
+        ? null
+        : Math.abs(soulUrge.base - personality.base),
   };
 
   // Collect all unique Karmic Debts across the 5 Core Numbers

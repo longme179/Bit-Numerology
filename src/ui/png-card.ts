@@ -36,6 +36,15 @@ function drawWoodFrame(ctx: CanvasRenderingContext2D, x: number, y: number, w: n
   }
 }
 
+function truncateToWidth(ctx: CanvasRenderingContext2D, text: string, maxW: number): string {
+  if (ctx.measureText(text).width <= maxW) return text;
+  let out = text;
+  while (out.length > 1 && ctx.measureText(`${out}…`).width > maxW) {
+    out = out.slice(0, -1);
+  }
+  return `${out.trimEnd()}…`;
+}
+
 function drawStatTile(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, label: string, val: string) {
   ctx.fillStyle = '#5B2B2A';
   ctx.fillRect(x, y, w, h);
@@ -44,14 +53,15 @@ function drawStatTile(ctx: CanvasRenderingContext2D, x: number, y: number, w: nu
   ctx.fillStyle = '#FFE5BA';
   ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
 
+  const innerW = w - 18;
   ctx.textAlign = 'center';
   ctx.fillStyle = '#9B2C16';
-  ctx.font = fitFont(ctx, label, w - 18, (p) => `${p}px ArkPixel, VT323, monospace`, 17, 11);
-  ctx.fillText(label, x + w / 2, y + 28);
+  ctx.font = fitFont(ctx, label, innerW, (p) => `${p}px ArkPixel, VT323, monospace`, 17, 11);
+  ctx.fillText(truncateToWidth(ctx, label, innerW), x + w / 2, y + 28, innerW);
 
   ctx.fillStyle = '#44121C';
-  ctx.font = fitFont(ctx, val, w - 18, (p) => `bold ${p}px Handjet, VT323, monospace`, 40, 22);
-  ctx.fillText(val, x + w / 2, y + h - 18);
+  ctx.font = fitFont(ctx, val, innerW, (p) => `bold ${p}px Handjet, VT323, monospace`, 40, 22);
+  ctx.fillText(truncateToWidth(ctx, val, innerW), x + w / 2, y + h - 18, innerW);
 }
 
 function fitFont(
@@ -144,13 +154,14 @@ export function renderPngStatCard(
   ctx.font = fitFont(ctx, `★ ${SITE_CONFIG.siteName.toUpperCase()} • ${sysTitle} ★`, maxTextW, (p) => `bold ${p}px ArkPixel, VT323, monospace`, 20, 14);
   ctx.fillText(`★ ${SITE_CONFIG.siteName.toUpperCase()} • ${sysTitle} ★`, W / 2, pad + 56);
 
-  // Character Name (auto-fit so long Vietnamese names never clip)
+  // Character Name (auto-fit + ellipsis truncation so long names never overflow wood frame)
   const nameFont = fitFont(ctx, displayName, maxTextW, (p) => `bold ${p}px Handjet, VT323, monospace`, 42, 24);
   ctx.font = nameFont;
+  const safeName = truncateToWidth(ctx, displayName, maxTextW);
   ctx.fillStyle = '#E4AE6E';
-  ctx.fillText(displayName, W / 2 + 2, pad + 110);
+  ctx.fillText(safeName, W / 2 + 2, pad + 110, maxTextW);
   ctx.fillStyle = '#44121C';
-  ctx.fillText(displayName, W / 2, pad + 108);
+  ctx.fillText(safeName, W / 2, pad + 108, maxTextW);
 
   ctx.fillStyle = '#853605';
   ctx.font = '22px VT323, monospace';
@@ -244,20 +255,20 @@ export function renderPngStatCard(
     const compHdr = `SỐ GHÉP ${chaldean.cheiroName.compound}: ${comp?.symbolName ?? ''}`;
     ctx.fillStyle = '#9B2C16';
     ctx.font = fitFont(ctx, compHdr, innerW - 24, (p) => `bold ${p}px Handjet, VT323, monospace`, 22, 16);
-    ctx.fillText(compHdr, W / 2, bannerY + 34);
+    ctx.fillText(truncateToWidth(ctx, compHdr, innerW - 24), W / 2, bannerY + 34, innerW - 24);
     const compSub = comp ? `${comp.categoryLabelVi} • Hành tinh: ${chaldean.destinyPlanet.western}` : '';
     ctx.fillStyle = '#44121C';
     ctx.font = fitFont(ctx, compSub, innerW - 24, (p) => `${p}px VT323, monospace`, 20, 15);
-    ctx.fillText(compSub, W / 2, bannerY + 64);
+    ctx.fillText(truncateToWidth(ctx, compSub, innerW - 24), W / 2, bannerY + 64, innerW - 24);
   } else {
     const pyHdr = `KHÍ SẮC NĂM CÁ NHÂN ${py}: ${pyInfo.theme.toUpperCase()}`;
     ctx.fillStyle = '#9B2C16';
     ctx.font = fitFont(ctx, pyHdr, innerW - 24, (p) => `bold ${p}px Handjet, VT323, monospace`, 22, 15);
-    ctx.fillText(pyHdr, W / 2, bannerY + 36);
+    ctx.fillText(truncateToWidth(ctx, pyHdr, innerW - 24), W / 2, bannerY + 36, innerW - 24);
     ctx.fillStyle = '#44121C';
     const shortAdvice = pyInfo.advice.length > 58 ? pyInfo.advice.slice(0, 56) + '…' : pyInfo.advice;
     ctx.font = fitFont(ctx, shortAdvice, innerW - 24, (p) => `${p}px VT323, monospace`, 21, 15);
-    ctx.fillText(shortAdvice, W / 2, bannerY + 66);
+    ctx.fillText(truncateToWidth(ctx, shortAdvice, innerW - 24), W / 2, bannerY + 66, innerW - 24);
   }
 
   // Footer Website Watermark (auto-fit so Story 9:16 never clips edges)
