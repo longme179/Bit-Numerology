@@ -120,9 +120,9 @@
 
   /* Geometry & 9-Slice Native Pixel Measurements */
   --sdv-radius:              0px; /* Never use smooth border-radius; corners are stepped pixel art */
-  --sdv-slice-panel:         6;   /* 18x18 wooden panel native 1x corner slice */
-  --sdv-slice-parchment:     4;   /* Parchment / letter card native 1x corner slice */
-  --sdv-slice-button:        3;   /* 15x15 framed button native 1x corner slice */
+  --sdv-slice-panel:         6;   /* 20x20 wooden panel native 1x corner slice */
+  --sdv-slice-parchment:     5;   /* 18x18 parchment / letter card native 1x corner slice */
+  --sdv-slice-button:        4;   /* 15x15 framed button native 1x corner slice */
   --sdv-slice-slot:          3;   /* 16x16 inventory slot native 1x corner slice */
   --sdv-slice-input:         3;   /* Text input frame native 1x slice */
 

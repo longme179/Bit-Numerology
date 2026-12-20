@@ -164,12 +164,12 @@
   }
 }
 
-@keyframes bn-gold-outline-breathe {
+@keyframes bn-selected-badge-breathe {
   0%, 100% {
-    outline-color: var(--sdv-gold-bright);
+    background-color: var(--sdv-energy-mid);
   }
   50% {
-    outline-color: var(--sdv-parchment-highlight);
+    background-color: var(--sdv-energy-bright);
   }
 }
 
@@ -397,8 +397,8 @@
   animation: bn-step-pop 90ms steps(2, end);
 }
 
-.bn-sys-card.is-selected {
-  animation: bn-gold-outline-breathe 2.8s steps(2, end) infinite;
+.bn-sys-card.is-selected .bn-sys-card__badge {
+  animation: bn-selected-badge-breathe 2.6s steps(2, end) infinite;
 }
 
 /* Results Crest, Energy Bars, Special Y-Chip & Datepicker */

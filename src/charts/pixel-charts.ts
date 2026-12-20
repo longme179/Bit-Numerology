@@ -378,7 +378,7 @@ const ARTIFACT_GRIDS: Record<string, ArtifactSpec> = {
   },
 };
 
-export function renderArtifactSvg(value: number | string, sizePx = 48): string {
+export function renderArtifactSvg(value: number | string, sizePx = 50): string {
   const key = String(value).replace('/4', '');
   const spec = ARTIFACT_GRIDS[key] ?? ARTIFACT_GRIDS['1'];
   const baseRects: string[] = [];
@@ -450,7 +450,8 @@ export function renderGrid3x3Svg(grid: Grid3x3Data, caption = 'Biểu đồ 3×3
     }),
   ].join('');
 
-  const cells: string[] = [];
+  const cellBoxes: string[] = [];
+  const cellLabels: string[] = [];
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 3; c++) {
       const d = layout[r][c];
@@ -460,12 +461,15 @@ export function renderGrid3x3Svg(grid: Grid3x3Data, caption = 'Biểu đồ 3×3
       const isIso = grid.isolatedNumbers.includes(d);
       const fill = cnt > 0 ? '#FFE5BA' : '#D68F54';
       const label = cnt > 0 ? String(d).repeat(Math.min(cnt, 5)) + (cnt > 5 ? '+' : '') : '·';
+      const fontSize = cnt >= 5 ? 16 : cnt === 4 ? 18 : cnt === 3 ? 22 : 26;
 
-      cells.push(`
+      cellBoxes.push(`
         <rect x="${x + 2}" y="${y + 2}" width="${cell - 4}" height="${cell - 4}" fill="${fill}" stroke="#5B2B2A" stroke-width="3"/>
         ${isIso ? `<rect x="${x + 6}" y="${y + 6}" width="${cell - 12}" height="${cell - 12}" fill="none" stroke="#D43200" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+      `);
+      cellLabels.push(`
         <text x="${x + 8}" y="${y + 15}" font-family="Tiny5, monospace" font-size="10" fill="#853605">${d}</text>
-        <text x="${x + cell / 2}" y="${y + cell / 2 + 10}" text-anchor="middle" font-family="Handjet, VT323, monospace" font-weight="700" font-size="${cnt > 3 ? 20 : 26}" fill="${cnt > 0 ? '#44121C' : '#965C3A'}">${label}</text>
+        <text x="${x + cell / 2}" y="${y + cell / 2 + 10}" text-anchor="middle" font-family="Handjet, VT323, monospace" font-weight="700" font-size="${fontSize}" fill="${cnt > 0 ? '#44121C' : '#965C3A'}"${cnt > 0 ? ' stroke="#FFE5BA" stroke-width="3" paint-order="stroke"' : ''}>${label}</text>
       `);
     }
   }
@@ -473,8 +477,9 @@ export function renderGrid3x3Svg(grid: Grid3x3Data, caption = 'Biểu đồ 3×3
   return `
     <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="chart-svg" shape-rendering="crispEdges" role="img" aria-label="${caption}">
       <rect x="2" y="2" width="${size - 4}" height="${size - 4}" fill="#FFD284" stroke="#44121C" stroke-width="4"/>
-      ${cells.join('')}
+      ${cellBoxes.join('')}
       ${arrowLines}
+      ${cellLabels.join('')}
     </svg>
   `;
 }
@@ -516,7 +521,8 @@ export function renderLoShuSvg(loShu: ChaldeanResult['loShu']): string {
     })
     .join('');
 
-  const cells: string[] = [];
+  const cellBoxes: string[] = [];
+  const cellLabels: string[] = [];
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 3; c++) {
       const d = layout[r][c];
@@ -525,11 +531,14 @@ export function renderLoShuSvg(loShu: ChaldeanResult['loShu']): string {
       const y = pad + r * cell;
       const fill = cnt > 0 ? '#FFE5BA' : '#D68F54';
       const label = cnt > 0 ? String(d).repeat(Math.min(cnt, 5)) : '·';
+      const fontSize = cnt >= 5 ? 16 : cnt === 4 ? 18 : cnt === 3 ? 22 : 26;
 
-      cells.push(`
-        <rect x="${x + 2}" y="${y + 2}" width="${cell - 4}" height="${cell - 4}" fill="${fill}" stroke="#5B2B2A" stroke-width="3"/>
+      cellBoxes.push(
+        `<rect x="${x + 2}" y="${y + 2}" width="${cell - 4}" height="${cell - 4}" fill="${fill}" stroke="#5B2B2A" stroke-width="3"/>`
+      );
+      cellLabels.push(`
         <text x="${x + 8}" y="${y + 15}" font-family="Tiny5, monospace" font-size="10" fill="#853605">${d}</text>
-        <text x="${x + cell / 2}" y="${y + cell / 2 + 10}" text-anchor="middle" font-family="Handjet, VT323, monospace" font-weight="700" font-size="${cnt > 3 ? 20 : 26}" fill="${cnt > 0 ? '#44121C' : '#965C3A'}">${label}</text>
+        <text x="${x + cell / 2}" y="${y + cell / 2 + 10}" text-anchor="middle" font-family="Handjet, VT323, monospace" font-weight="700" font-size="${fontSize}" fill="${cnt > 0 ? '#44121C' : '#965C3A'}"${cnt > 0 ? ' stroke="#FFE5BA" stroke-width="3" paint-order="stroke"' : ''}>${label}</text>
       `);
     }
   }
@@ -537,8 +546,9 @@ export function renderLoShuSvg(loShu: ChaldeanResult['loShu']): string {
   return `
     <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="chart-svg" shape-rendering="crispEdges" role="img" aria-label="Lưới Lạc Thư Lo Shu Grid">
       <rect x="2" y="2" width="${size - 4}" height="${size - 4}" fill="#FFD284" stroke="#44121C" stroke-width="4"/>
-      ${cells.join('')}
+      ${cellBoxes.join('')}
       ${lines}
+      ${cellLabels.join('')}
     </svg>
   `;
 }
@@ -601,7 +611,8 @@ export function renderWave9Svg(wave: Array<{ year: number; personalYear: number;
 
   const pts = wave.map((item, idx) => {
     const x = Math.round(padX + idx * stepX);
-    const y = Math.round(baseY - item.personalYear * 13);
+    // Keep Year 1 clearly floating above baseY (bottom edge 154 vs baseY 164) and Year 9 cleanly below top rim
+    const y = Math.round(baseY - 12 - item.personalYear * 12);
     return { ...item, x, y };
   });
 

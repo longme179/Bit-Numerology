@@ -250,7 +250,7 @@ function renderOverviewTab(r: FullReading) {
     el.innerHTML = `
       <div class="sdv-9slice sdv-frame-parchment sdv-card bn-hero">
         <div class="sdv-9slice sdv-frame-slot bn-hero__crest">
-          ${renderArtifactSvg(rn.value, 56)}
+          ${renderArtifactSvg(rn.value, 60)}
           <div class="bn-hero__number">${esc(rn.display)}</div>
           <span class="sdv-label">${esc(arch.artifactName)}</span>
         </div>
@@ -297,7 +297,7 @@ function renderOverviewTab(r: FullReading) {
     el.innerHTML = `
       <div class="sdv-9slice sdv-frame-parchment sdv-card bn-hero">
         <div class="sdv-9slice sdv-frame-slot bn-hero__crest">
-          ${renderArtifactSvg(lp.value, 56)}
+          ${renderArtifactSvg(lp.value, 60)}
           <div class="bn-hero__number">${esc(lp.display)}</div>
           <span class="sdv-label">${esc(arch.artifactName)}</span>
         </div>
@@ -353,7 +353,7 @@ function renderOverviewTab(r: FullReading) {
   el.innerHTML = `
     <div class="sdv-9slice sdv-frame-parchment sdv-card bn-hero">
       <div class="sdv-9slice sdv-frame-slot bn-hero__crest">
-        ${renderArtifactSvg(chaldean.destinyNumber.value, 56)}
+        ${renderArtifactSvg(chaldean.destinyNumber.value, 60)}
         <div class="bn-hero__number">${esc(chaldean.destinyNumber.display)}</div>
         <span class="sdv-label">${esc(chaldean.destinyPlanet.western.split('(')[0].trim())}</span>
       </div>
@@ -1569,9 +1569,15 @@ function boot() {
   initSdvModals();
   initDonatePopup();
 
-  // Auto-center clicked or keyboard-selected WoodTab so laptop users never need Shift+Scroll
+  // Auto-center clicked or keyboard-selected WoodTab & toggle right-edge scroll cue
+  const tabWrap = document.querySelector<HTMLElement>('.bn-app .sdv-tabs');
   const tabList = document.querySelector<HTMLElement>('.bn-app .sdv-tabs__list');
   if (tabList) {
+    const syncScrollHint = () => {
+      if (!tabWrap) return;
+      const canScrollRight = tabList.scrollWidth - tabList.clientWidth - tabList.scrollLeft > 6;
+      tabWrap.classList.toggle('has-scroll-right', canScrollRight);
+    };
     const centerTab = (tab: HTMLElement) => {
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       const targetLeft = tab.offsetLeft - (tabList.clientWidth - tab.offsetWidth) / 2;
@@ -1579,6 +1585,7 @@ function boot() {
         left: Math.max(0, targetLeft),
         behavior: reduced ? 'auto' : 'smooth',
       });
+      window.setTimeout(syncScrollHint, 260);
     };
     tabList.addEventListener('click', (e) => {
       const tab = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
@@ -1592,6 +1599,9 @@ function boot() {
         });
       }
     });
+    tabList.addEventListener('scroll', syncScrollHint, { passive: true });
+    window.addEventListener('resize', syncScrollHint, { passive: true });
+    window.requestAnimationFrame(syncScrollHint);
   }
 
   const dobHidden = document.getElementById('inp-dob') as HTMLInputElement | null;
@@ -1711,6 +1721,7 @@ function boot() {
 
   setTheme(initialTheme);
   runCalculation();
+  window.dispatchEvent(new Event('resize'));
 }
 
 boot();

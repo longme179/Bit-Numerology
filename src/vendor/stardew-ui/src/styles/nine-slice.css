@@ -35,6 +35,8 @@
   border-image-source: url('../../assets/ui/panel-wood.png');
   border-image-slice: 6 fill;
   border-image-width: calc(6 * var(--sdv-px));
+  background-color: var(--sdv-parchment-base);
+  background-clip: padding-box;
 }
 
 /* --------------------------------------------------------------------------
@@ -45,6 +47,8 @@
   border-image-source: url('../../assets/ui/panel-parchment.png');
   border-image-slice: 5 fill;
   border-image-width: calc(5 * var(--sdv-px));
+  background-color: var(--sdv-parchment-letter);
+  background-clip: padding-box;
 }
 
 /* --------------------------------------------------------------------------
@@ -55,6 +59,8 @@
   border-image-source: url('../../assets/ui/slot-sunken.png');
   border-image-slice: 3 fill;
   border-image-width: calc(3 * var(--sdv-px));
+  background-color: var(--sdv-slot-surface);
+  background-clip: padding-box;
 }
 
 .sdv-frame-slot:hover,
@@ -71,6 +77,8 @@
   border-image-source: url('../../assets/ui/input-field.png');
   border-image-slice: 3 fill;
   border-image-width: calc(3 * var(--sdv-px));
+  background-color: var(--sdv-parchment-input);
+  background-clip: padding-box;
 }
 
 .sdv-frame-input:focus,
@@ -157,6 +165,8 @@
   border-image-source: url('../../assets/ui/bar-frame.png');
   border-image-slice: 4 fill;
   border-image-width: calc(4 * var(--sdv-px));
+  background-color: #4C241E;
+  background-clip: padding-box;
 }
 
 .sdv-bar-fill {

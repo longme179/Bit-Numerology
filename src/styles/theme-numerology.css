@@ -1,6 +1,6 @@
 /* ==========================================================================
    Bit-Numerology — 3 Stardew-Inspired Scenic Pixel-Art Themes
-   Uses crisp 320x180 1x native Bayer-dithered pixel backgrounds rendered
+   Uses crisp 480x270 1x native Bayer-dithered pixel backgrounds rendered
    with image-rendering: pixelated on a fixed backdrop layer.
    ========================================================================== */
 
@@ -29,10 +29,10 @@
   --bn-header-tint: #FFF0BA;
 }
 
-/* Force 100% crisp pixel typography & redesigned crisp 32x32 cursors */
+/* Force 100% crisp pixel typography & redesigned crisp 32x32 cursors (exact tip hotspots) */
 .sdv-root {
-  --sdv-cursor-default: url('/cursor-default.png') 2 2, default;
-  --sdv-cursor-pointer: url('/cursor-pointer.png') 10 2, pointer;
+  --sdv-cursor-default: url('/cursor-default.png') 2 0, default;
+  --sdv-cursor-pointer: url('/cursor-pointer.png') 10 0, pointer;
   background-color: var(--bn-bg);
   min-height: 100vh;
 }

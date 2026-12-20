@@ -42,6 +42,10 @@ function truncateToWidth(ctx: CanvasRenderingContext2D, text: string, maxW: numb
   while (out.length > 1 && ctx.measureText(`${out}…`).width > maxW) {
     out = out.slice(0, -1);
   }
+  const lastSpace = out.lastIndexOf(' ');
+  if (lastSpace > out.length * 0.55) {
+    out = out.slice(0, lastSpace);
+  }
   return `${out.trimEnd()}…`;
 }
 
@@ -266,7 +270,7 @@ export function renderPngStatCard(
     ctx.font = fitFont(ctx, pyHdr, innerW - 24, (p) => `bold ${p}px Handjet, VT323, monospace`, 22, 15);
     ctx.fillText(truncateToWidth(ctx, pyHdr, innerW - 24), W / 2, bannerY + 36, innerW - 24);
     ctx.fillStyle = '#44121C';
-    const shortAdvice = pyInfo.advice.length > 58 ? pyInfo.advice.slice(0, 56) + '…' : pyInfo.advice;
+    const shortAdvice = pyInfo.advice;
     ctx.font = fitFont(ctx, shortAdvice, innerW - 24, (p) => `${p}px VT323, monospace`, 21, 15);
     ctx.fillText(truncateToWidth(ctx, shortAdvice, innerW - 24), W / 2, bannerY + 66, innerW - 24);
   }
