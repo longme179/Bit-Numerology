@@ -427,68 +427,136 @@ def make_artifact_2_moon_mirror() -> list[PixelCanvas]:
 
 
 def make_artifact_3_golden_quill() -> list[PixelCanvas]:
-    """#3 Cây Bút Lông Vũ Vàng — Graceful tapered Stardew golden quill with distinct ink-dipped nib."""
+    """
+    #3 Cây Bút Lông Vũ Vàng — Artisanal 24x24 Stardew Golden Phoenix Quill
+    with slender S-curved tip, true outer-silhouette barb V-notches, ivory rachis,
+    ruby-jeweled gold collar, razor-sharp calligraphy nib, and faceted sapphire inkwell.
+    """
+    cmap = {
+        # Feather gold ramp
+        "5": "g5",   # #FFF6C4 sunlit crown highlight
+        "4": "g4",   # #FFE670 bright lemon-gold
+        "3": "g3",   # #F7BA00 rich honey-gold midtone
+        "2": "g2",   # #D47408 warm burnished amber shade
+        "1": "g1",   # #9E470A deep golden-copper underside
+        # Ivory central shaft (rachis)
+        "I": "p4",   # #FFF8E4 luminous ivory feather shaft
+        "W": "wht",  # #FFFFFF crisp catchlight
+        # 2px jeweled ruby ferrule band & sleek steel nib
+        "R": "r3",   # #FF7A5C bright lit ruby facet
+        "r": "r1",   # #B82218 deep ruby shadow facet
+        "s": "s4",   # #EBE5EC steel nib highlight
+        "m": "s2",   # #9E96AD steel nib mid
+        "d": "s0",   # #4F465E steel nib shadow
+        # Sapphire inkwell & ink-dipped nib tip
+        "C": "b4",   # #CEF0FF glass rim specular
+        "L": "b3",   # #82C6FF lit sapphire glass
+        "B": "b2",   # #4B86DB mid sapphire ink
+        "D": "b1",   # #2E56A3 deep sapphire ink
+        "N": "b0",   # #1F3770 midnight ink base
+    }
+    # Strictly inside x=2..21, y=2..21 so 1px outline NEVER touches x=0, x=23, y=0, or y=23!
+    base_rows = [
+        "........................",  # 0  100% transparent breathing margin!
+        "........................",  # 1  outline peak only
+        ".................5544...",  # 2  slender graceful curved feather tip (x=17..20)
+        "..............55544332..",  # 3  arching phoenix crown
+        ".............544433I32..",  # 4  smooth upper contour + ivory shaft
+        "...........5544333I32...",  # 5  steps out smoothly diagonally
+        "............44233I332...",  # 6  TRUE outer silhouette V-notch at x=11 + warm amber barb crease!
+        ".........5544333I3321...",  # 7  lush plume curves cleanly out
+        "........5443333I3321....",  # 8  45-deg diagonal left curve (NO stiff vertical wall!)
+        "........443333I322......",  # 9  TRUE lower-right outer V-notch at x=18!
+        ".......44333I33221......",  # 10 belly curves back out
+        "........3333I3321.......",  # 11 smooth diagonal taper into barrel
+        ".........33I321.........",  # 12 wispy tapered plume base
+        "........44I22...........",  # 13 golden collar top lip
+        ".......4Rr2.............",  # 14 2px diagonal ruby-crimson jewel band flanked by gold!
+        "......4sm2......432.....",  # 15 tapered steel nib shoulder | brass inkpot lip (x=16..18)
+        ".....4sm........CLB.....",  # 16 sleek narrowing nib        | glass inkpot neck
+        "....4sd........CLBBD....",  # 17 sharp steel point          | crystal inkwell shoulder
+        "....Bd........CWBBDD....",  # 18 sapphire-dipped tip        | bright white glass catchlight
+        "...N..........CLBDDD....",  # 19 razor-sharp 1px point!     | deep sapphire ink body
+        "..............DLDDDN....",  # 20 inkwell lower body
+        "...............NNNN.....",  # 21 inkwell base
+        "........................",  # 22 outline bottom only
+        "........................",  # 23 100% transparent margin!
+    ]
+    # Subtle breeze tip-curl on f2..f3: upper tip arches 1px further right & lifts softly while keeping y=0 transparent!
+    flutter_rows = [
+        "........................",  # 0  STILL 100% transparent!
+        "........................",  # 1  outline peak only
+        "..................554...",  # 2  slender tip curls gracefully 1px right (x=18..20)
+        "...............5554433..",  # 3
+        ".............554433I32..",  # 4
+        "...........5544333I32...",  # 5
+        "............44233I332...",  # 6
+        ".........5544333I3321...",  # 7
+        "........5443333I3321....",  # 8
+        "........443333I322......",  # 9
+        ".......44333I33221......",  # 10
+        "........3333I3321.......",  # 11
+        ".........33I321.........",  # 12
+        "........44I22...........",  # 13
+        ".......4Rr2.............",  # 14
+        "......4sm2......432.....",  # 15
+        ".....4sm........CLB.....",  # 16
+        "....4sd........CLBBD....",  # 17
+        "....Bd........CWBBDD....",  # 18
+        "...N..........CLBDDD....",  # 19
+        "..............DLDDDN....",  # 20
+        "...............NNNN.....",  # 21
+        "........................",  # 22
+        "........................",  # 23
+    ]
+
+    # Smooth diagonal sunlight sheen gliding plume tip -> collar across f1..f4
+    glint_diag = [-99, 23, 21, 19, 17, -99]
+    star_top_stage = [0, 1, 2, 2, 1, 0]
     frames: list[PixelCanvas] = []
-    # Smooth narrow 2px golden sheen gliding tip -> nib across f1..f4
-    glint_pos = [-99, 20, 18, 16, 14, -99]
+
     for f in range(6):
         c = PixelCanvas(24, 24)
-        # Subtle 1px feather tip lift on f2..f3
-        lift = -1 if f in (2, 3) else 0
+        rows = flutter_rows if f in (2, 3) else base_rows
+        assert len(rows) == 24 and all(len(r) == 24 for r in rows)
+        c.stamp_rows(rows, cmap)
 
-        # Graceful tapered diagonal golden feather plume (x=7..20, y=2..15)
-        for y in range(2, 17):
-            for x in range(6, 21):
-                u = ((20 - x) + (y - 2)) / 2.0  # 0 at slender upper-right tip -> 13 at stem base
-                v = ((x - 20) + (y - 2)) / 2.0  # perpendicular offset
-                if u < 0.0 or u > 12.2:
-                    continue
-                # Sleek tapered plume silhouette: slender pointed tip, fuller mid-belly, narrow base
-                t = u / 12.2
-                half_w = 3.2 * (math.sin(t * math.pi) ** 0.85) * (0.55 + 0.65 * math.sin(t * math.pi * 0.78))
-                curve = -0.85 * math.sin(t * math.pi)
-                dv = v - curve
-                if abs(dv) <= half_w:
-                    # Clean subtle Stardew barb notches (never jagged dark holes)
-                    if (4.2 <= u <= 4.9 and dv < -1.1) or (8.1 <= u <= 8.8 and dv > 1.0):
-                        continue
-                    ty = y + (lift if u < 3.5 else 0)
-                    if dv < -0.9:
-                        c.px(x, ty, "g5" if u < 7 else "g4")
-                    elif dv < 0.5:
-                        c.px(x, ty, "g3")
-                    elif dv < 1.7:
-                        c.px(x, ty, "g2")
-                    else:
-                        c.px(x, ty, "g2" if u < 6 else "g1")
+        # Diagonal sunlit golden sheen gliding cleanly down the feather vanes (f1..f4)
+        if glint_diag[f] > 0:
+            c.apply_glint_band(glint_diag[f], {"g2", "g3", "g4", "g5"}, bright_tok="wht", soft_tok="g5")
 
-        # Luminous central ivory-gold spine (rachis) curving from tip to quill barrel
-        for i in range(14):
-            sx = 19 - i
-            sy = 3 + i + (lift if i < 3 else 0)
-            c.px(sx, sy, "p4" if i < 5 else ("g5" if i < 11 else "p3"))
-
-        # Clear elongated brass & indigo-ink calligraphy nib (x=3..7, y=16..20)
-        c.px(7, 16, "g3")
-        c.px(6, 17, "g4")
-        c.px(7, 17, "g2")
-        c.px(5, 18, "s3")
-        c.px(6, 18, "s2")
-        c.px(4, 19, "s4")
-        c.px(5, 19, "s1")
-        # Fine pointed ink-dipped writing tip at (3, 20)
-        c.px(3, 20, "b2" if f in (2, 3, 4) else "b1")
-        c.px(4, 20, "b0")
-
-        # Soft narrow golden sheen gliding tip -> nib (never blinding whiteout!)
-        if glint_pos[f] > 0:
-            c.apply_glint_band(glint_pos[f], {"g2", "g3", "g4"}, bright_tok="g5", soft_tok="g4")
-
-        c.outline("out_warm", "out_warm_hi")
-        # Crisp delicate writing sparkle near tip (f3..f4) and plume crest (f1..f2)
-        c.sparkle_plus(10, 4, 2 if f == 2 else (1 if f in (1, 3) else 0), core="wht", arm="g4")
+        # Ruby jewel collar gleam & synced cyan-white specular shimmer on sapphire inkwell belly
+        if f in (2, 3):
+            c.px(8, 14, "wht" if f == 2 else "r3")
+            c.px(16, 17, "wht")
+            c.px(15, 18, "b4")
+            c.px(16, 18, "wht")
         if f in (3, 4):
-            c.px(3, 22, "b3" if f == 3 else "g4")
+            c.px(3, 19, "b3")
+            c.px(4, 18, "wht")
+
+        # Hue-shifted Stardew outlines: warm espresso on quill, midnight indigo on sapphire inkwell
+        c.outline("out_warm", "out_warm_hi")
+        for y in range(14, 23):
+            for x in range(13, 22):
+                if c.get(x, y) in ("out_warm", "out_warm_hi"):
+                    c.px(x, y, "out_cool")
+
+        # Delicate floating golden magic star above plume
+        c.sparkle_plus(7, 4, star_top_stage[f], core="wht", arm="g4")
+
+        # Tight graceful pale-gold/cream calligraphic flourish curving off the razor nib (zero muddy orange!)
+        if f == 3:
+            c.px(5, 20, "wht")
+            c.px(6, 21, "g5")
+            c.px(7, 21, "g4")
+        elif f == 4:
+            c.px(6, 21, "wht")
+            c.px(7, 21, "g5")
+            c.px(8, 20, "g4")
+        elif f == 5:
+            c.px(8, 20, "g5")
+
         frames.append(c)
     return frames
 
