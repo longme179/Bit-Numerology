@@ -1,4 +1,4 @@
-import { renderArtifactSvg } from '../src/charts/pixel-charts';
+import { ARTIFACT_SPECS, renderArtifactSvg } from '../src/charts/pixel-charts';
 import { buildAiPrompts } from '../src/content/prompts';
 import { getArchetype } from '../src/content/shared-numbers';
 import { loadSaveSlots, upsertSaveSlot } from '../src/ui/save-slots';
@@ -464,14 +464,20 @@ describe('7. Love & Couple Compatibility Engine', () => {
     expect(promptsCouple[4].content).toContain('KHÔNG phán chia tay');
   });
 
-  it('renders crisp 2-frame pixel SVG markup for all 13 numerology artifacts', () => {
-    const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, '22/4', 33];
+  it('renders crisp 24x24 x 6-frame Stardew spritesheet markup for all 14 numerology artifacts', () => {
+    const keys = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, '22/4', 33];
+    expect(Object.keys(ARTIFACT_SPECS)).toHaveLength(14);
     for (const k of keys) {
-      const svg = renderArtifactSvg(k, 56);
-      expect(svg).toContain('bn-artifact-svg');
-      expect(svg).toContain('<g class="bn-art-frame-a"><rect');
-      expect(svg).toContain('<g class="bn-art-frame-b"><rect');
+      const normKey = String(k).replace('/4', '');
+      const html = renderArtifactSvg(k);
+      expect(html).toContain('bn-artifact-stage');
+      expect(html).toContain('bn-artifact-strip');
+      expect(html).toContain(`data-artifact="${normKey}"`);
+      expect(html).toContain(`./artifacts/artifact-${normKey}-sheet.png`);
+      expect(html).toContain('width="144" height="24"');
     }
+    expect(renderArtifactSvg(999, 72)).toContain('data-artifact="1"');
+    expect(renderArtifactSvg(999, 72)).toContain('--bn-art-size:72px');
   });
 });
 

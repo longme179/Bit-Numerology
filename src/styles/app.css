@@ -381,6 +381,24 @@ body {
   text-align: center;
 }
 
+/* 24x24 native Stardew artifact stage: 72x72 on desktop (3x), 48x48 on mobile (2x) */
+.bn-artifact-stage {
+  --bn-art-size: calc(24px * var(--sdv-scale));
+  width: var(--bn-art-size);
+  height: var(--bn-art-size);
+  overflow: hidden;
+  display: inline-block;
+  flex-shrink: 0;
+  margin-bottom: 2px;
+}
+
+.bn-artifact-strip {
+  width: calc(6 * var(--bn-art-size));
+  height: var(--bn-art-size);
+  max-width: none;
+  display: block;
+}
+
 /* Ensure >= WCAG AA contrast (5.87:1) on deep sunken slot background #D68F54 */
 .bn-hero__crest .sdv-label {
   color: var(--sdv-text-strong);
@@ -741,8 +759,8 @@ body {
 }
 
 .bn-floating-btn__icon {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   display: block;
   flex-shrink: 0;
 }
@@ -750,6 +768,7 @@ body {
 .bn-floating-btn__coin {
   width: 24px;
   height: 24px;
+  margin: 2px 0;
 }
 
 /* Modal overflow safety + 2-column compact Donate layout (never overflows viewport) */
@@ -1041,11 +1060,16 @@ body {
     gap: 6px;
   }
 
-  /* Keep both 12x12 native icons at exact 2x integer (24x24) on mobile — zero mixels! */
-  .bn-floating-btn__icon,
+  /* Keep 14x14 GitHub (@2x = 28x28) and 12x12 Coin (@2x = 24x24) at exact integer 2x — zero mixels! */
+  .bn-floating-btn__icon {
+    width: 28px;
+    height: 28px;
+  }
+
   .bn-floating-btn__coin {
     width: 24px;
     height: 24px;
+    margin: 2px 0;
   }
 
   /* Align mobile WoodTabs cleanly inside panel rim with zero left protrusion */

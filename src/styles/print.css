@@ -101,12 +101,11 @@
     transition: none !important;
   }
 
-  .sdv-progress__fill::after,
-  .bn-art-frame-b {
+  .sdv-progress__fill::after {
     display: none !important;
   }
 
-  .bn-art-frame-a {
-    opacity: 1 !important;
+  .bn-artifact-strip {
+    transform: translateX(0) !important;
   }
 }

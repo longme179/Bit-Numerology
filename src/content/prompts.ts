@@ -119,7 +119,7 @@ export function buildAiPrompts(
         id: 'love-relationship',
         title: '5. Tình Yêu & Tương Hợp Cặp Đôi',
         subtitle: `Phân tích sâu động lực quan hệ 3 hệ + giao tiếp thực tế giữa ${reading.input.givenName} & ${partnerReading.input.givenName}`,
-        content: `Bạn là chuyên gia tham vấn quan hệ cặp đôi kết hợp Thần số học 3 hệ và tâm lý học gắn bó (Hazan & Shaver; John Gottman).\n${GUARDRAIL} Tuyệt đối KHÔNG phán chia tay hay hù dọa "xung khắc tuyệt đối".\n\n${dataBlock}${coupleBlock}${questionBlock}\n\nHãy phân tích sâu sắc và thực tế theo 4 mục:\n1. Điểm cộng hưởng đẹp nhất và cách hai người bổ khuyết cho nhau qua Biểu đồ 3×3 Phillips & Linh Hồn / Đường Đời.\n2. Hai điểm khác biệt lớn nhất dễ gây hiểu lầm khi căng thẳng (dựa trên cả 3 hệ + giai đoạn tuổi thực).\n3. Bộ 3 quy ước giao tiếp lành mạnh (áp dụng nguyên tắc tránh 4 Kỵ Sĩ của Gottman) riêng cho cặp đôi này.\n4. Gợi ý 1 hoạt động hẹn hò / đối thoại sâu phù hợp nhất trong tháng này.`,
+        content: `Bạn là chuyên gia tham vấn quan hệ cặp đôi kết hợp Thần số học 3 hệ và tâm lý học gắn bó (Hazan & Shaver; John Gottman).\n${GUARDRAIL} Tuyệt đối KHÔNG phán chia tay hay hù dọa "xung khắc tuyệt đối".\n\n${dataBlock}${coupleBlock}${questionBlock}\n\nHãy phân tích sâu sắc và thực tế theo 4 mục:\n1. Điểm cộng hưởng đẹp nhất và cách hai người bổ khuyết cho nhau qua Biểu đồ 3×3 Phillips & Linh Hồn / Đường Đời.\n2. Hai điểm khác biệt lớn nhất dễ gây hiểu lầm khi căng thẳng (dựa trên cả 3 hệ + giai đoạn tuổi thực).\n3. Bộ 3 quy ước giao tiếp lành mạnh (áp dụng nguyên tắc tránh 4 kiểu giao tiếp gây rạn nứt của Gottman) riêng cho cặp đôi này.\n4. Gợi ý 1 hoạt động hẹn hò / đối thoại sâu phù hợp nhất trong tháng này.`,
       }
     : {
         id: 'love-relationship',

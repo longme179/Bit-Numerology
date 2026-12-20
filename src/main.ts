@@ -250,7 +250,7 @@ function renderOverviewTab(r: FullReading) {
     el.innerHTML = `
       <div class="sdv-9slice sdv-frame-parchment sdv-card bn-hero">
         <div class="sdv-9slice sdv-frame-slot bn-hero__crest">
-          ${renderArtifactSvg(rn.value, 60)}
+          ${renderArtifactSvg(rn.value)}
           <div class="bn-hero__number">${esc(rn.display)}</div>
           <span class="sdv-label">${esc(arch.artifactName)}</span>
         </div>
@@ -297,7 +297,7 @@ function renderOverviewTab(r: FullReading) {
     el.innerHTML = `
       <div class="sdv-9slice sdv-frame-parchment sdv-card bn-hero">
         <div class="sdv-9slice sdv-frame-slot bn-hero__crest">
-          ${renderArtifactSvg(lp.value, 60)}
+          ${renderArtifactSvg(lp.value)}
           <div class="bn-hero__number">${esc(lp.display)}</div>
           <span class="sdv-label">${esc(arch.artifactName)}</span>
         </div>
@@ -353,7 +353,7 @@ function renderOverviewTab(r: FullReading) {
   el.innerHTML = `
     <div class="sdv-9slice sdv-frame-parchment sdv-card bn-hero">
       <div class="sdv-9slice sdv-frame-slot bn-hero__crest">
-        ${renderArtifactSvg(chaldean.destinyNumber.value, 60)}
+        ${renderArtifactSvg(chaldean.destinyNumber.value)}
         <div class="bn-hero__number">${esc(chaldean.destinyNumber.display)}</div>
         <span class="sdv-label">${esc(chaldean.destinyPlanet.western.split('(')[0].trim())}</span>
       </div>

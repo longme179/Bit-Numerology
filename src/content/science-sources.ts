@@ -115,8 +115,8 @@ export const SCIENCE_SOURCES: ScienceSourceEntry[] = [
     group: 'psychology',
     groupLabelVi: 'Tâm Lý Học Tình Yêu',
     citation: 'Hazan & Shaver (1987, JPSP) & John Gottman (1994, 1999)',
-    topicVi: 'Thuyết Gắn Bó (Attachment) & 4 Kỵ Sĩ Giao Tiếp Cặp Đôi',
-    findingVi: 'Chất lượng tình yêu phụ thuộc vào sự an toàn gắn bó và kỹ năng đối thoại (tránh 4 kỵ sĩ: Chỉ trích, Khinh miệt, Phòng thủ, Im lặng rút lui) hơn là sự trùng hợp ngày sinh.',
+    topicVi: 'Thuyết Gắn Bó (Attachment) & 4 Điều Cần Tránh Khi Tranh Luận',
+    findingVi: 'Chất lượng tình yêu phụ thuộc vào sự an toàn gắn bó và kỹ năng đối thoại (tránh 4 kiểu giao tiếp gây rạn nứt: Chỉ trích, Khinh miệt, Phòng thủ, Im lặng rút lui) hơn là sự trùng hợp ngày sinh.',
     limitVi: 'Mọi cặp đôi đều có thể học và cải thiện kỹ năng giao tiếp theo thời gian.',
   },
 ];

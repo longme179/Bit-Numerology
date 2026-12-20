@@ -158,7 +158,7 @@ export const LOVE_SCIENCE_TIPS = {
     citation: 'Hazan & Shaver (1987), Journal of Personality and Social Psychology',
   },
   gottman: {
-    titleVi: '4 Kỵ Sĩ Cần Tránh Khi Tranh Luận (John Gottman)',
+    titleVi: '4 Điều Cần Tránh Khi Tranh Luận (John Gottman)',
     summaryVi:
       '40+ năm quan sát cặp đôi của Viện Gottman cho thấy 4 kiểu giao tiếp bào mòn tình yêu mạnh nhất là: (1) Chỉ trích nhân cách, (2) Khinh miệt/mỉa mai, (3) Phòng thủ đổ lỗi, và (4) Im lặng cắt đứt kết nối. Thay bằng góp ý nhẹ nhàng và biết tạm nghỉ 20 phút khi nóng giận.',
     citation: 'Gottman (1994), Why Marriages Succeed or Fail; The Sound Relationship House',
