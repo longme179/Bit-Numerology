@@ -11,3 +11,6 @@
 
 /index.html
   Content-Type: text/html; charset=utf-8
+
+/og-preview.jpg
+  Cache-Control: public, max-age=86400
